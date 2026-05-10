@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piccoli Mondi — Guest Research Board</title>
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --card-bg: #FFFFFF;
+    --border: #E5E3DC;
+    --border-hover: #BEBAB0;
+    --text-primary: #1A1917;
+    --text-secondary: #6B6860;
+    --text-tertiary: #9E9B94;
+    --accent: #1A1917;
+    --tag-bg: #F2EFE8;
+    --chip-active-bg: #1A1917;
+    --chip-active-text: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text-primary); }
+
+  .page { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+  .masthead { margin-bottom: 3rem; border-bottom: 1.5px solid var(--text-primary); padding-bottom: 1.5rem; }
+  .masthead-eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: .5rem; }
+  .masthead-title { font-size: 2.8rem; font-weight: normal; letter-spacing: -.02em; line-height: 1.1; margin-bottom: .75rem; }
+  .masthead-subtitle { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--text-secondary); max-width: 600px; line-height: 1.6; }
+
+  .controls { margin-bottom: 2rem; display: flex; flex-direction: column; gap: 14px; }
+  .channel-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    padding: 7px 16px; border: 1px solid var(--border);
+    border-radius: 2px; background: var(--card-bg); color: var(--text-secondary);
+    transition: all .15s;
+  }
+  .tab-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+  .tab-btn.active { background: var(--chip-active-bg); color: var(--chip-active-text); border-color: var(--chip-active-bg); }
+
+  .search-input {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px; padding: 9px 14px; border: 1px solid var(--border);
+    border-radius: 2px; background: var(--card-bg); color: var(--text-primary);
+    width: 100%; max-width: 480px;
+  }
+  .search-input:focus { outline: none; border-color: var(--text-primary); }
+  .search-input::placeholder { color: var(--text-tertiary); }
+
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px; font-weight: 500; letter-spacing: .04em;
+    cursor: pointer; padding: 4px 12px; border: 1px solid var(--border);
+    border-radius: 20px; color: var(--text-secondary); background: var(--card-bg);
+    white-space: nowrap; transition: all .12s;
+  }
+  .chip:hover { border-color: var(--border-hover); color: var(--text-primary); }
+  .chip.active { background: var(--chip-active-bg); color: var(--chip-active-text); border-color: var(--chip-active-bg); }
+
+  .count-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px; color: var(--text-tertiary); margin-bottom: 1.5rem;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .card { background: var(--card-bg); padding: 1.5rem; transition: background .15s; }
+  .card:hover { background: #FFFFFE; }
+
+  .card-header { margin-bottom: .9rem; }
+  .card-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: .3rem; }
+  .card-name { font-size: 17px; font-weight: normal; letter-spacing: -.015em; line-height: 1.2; }
+  .card-company { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--text-tertiary); margin-top: 3px; }
+
+  .cat-pill {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+  }
+  .cat-Unicorno { background: #E8F5F0; color: #0A5C44; }
+  .cat-Consumer { background: #FEF3E2; color: #7A4A0A; }
+  .cat-DeepTech { background: #EAF1FB; color: #1A4F8A; }
+  .cat-B2B { background: #EEEDFB; color: #3D32A0; }
+  .cat-Fintech { background: #E8F5F0; color: #0A5C44; }
+  .cat-AI { background: #FBE9F5; color: #8C2068; }
+  .cat-Space { background: #EEF0FB; color: #292280; }
+  .cat-Climate { background: #EDF5E8; color: #2A6010; }
+  .cat-Media { background: #FEF0E8; color: #7A320A; }
+  .cat-Exits { background: #F2F0EA; color: #4A4840; }
+
+  .hook { font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); margin-bottom: .85rem; font-family: 'Georgia', serif; }
+  .story-hook {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    display: inline-block; margin-bottom: .7rem; color: var(--text-primary);
+    border-left: 2px solid var(--text-primary); padding-left: 7px;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: .85rem; }
+  .tag {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10px; padding: 2px 7px; border-radius: 2px;
+    background: var(--tag-bg); color: var(--text-tertiary);
+  }
+
+  .card-footer { display: flex; justify-content: space-between; align-items: baseline; padding-top: .75rem; border-top: .5px solid var(--border); }
+  .metric { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .location { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: var(--text-tertiary); }
+
+  .flag { font-size: 13px; }
+
+  .section-divider {
+    grid-column: 1 / -1;
+    background: var(--bg);
+    padding: 1rem 1.5rem .5rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-tertiary); border-top: none;
+  }
+
+  .no-results {
+    grid-column: 1/-1; text-align: center; padding: 4rem 2rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: var(--text-tertiary);
+    background: var(--card-bg);
+  }
+
+  @media (max-width: 600px) {
+    .masthead-title { font-size: 2rem; }
+    .page { padding: 2rem 1rem 4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="masthead">
+  <div class="masthead-eyebrow">Piccoli Mondi — Research Board</div>
+  <h1 class="masthead-title">Guest List<br>Fondatori</h1>
+  <p class="masthead-subtitle">Una selezione curata di fondatori e imprenditori per il canale italiano e il futuro canale europeo. Ordinati per storia, non per hype.</p>
+</div>
+
+<div class="controls">
+  <div class="channel-tabs">
+    <button class="tab-btn active" onclick="setChannel('all',this)">Tutti</button>
+    <button class="tab-btn" onclick="setChannel('it',this)">🇮🇹 Canale Italiano</button>
+    <button class="tab-btn" onclick="setChannel('eu',this)">🇪🇺 Canale Europeo</button>
+  </div>
+  <input class="search-input" type="text" id="search" placeholder="Cerca per nome, azienda, keyword..." oninput="render()">
+  <div class="filter-row" id="filterRow"></div>
+</div>
+
+<div class="count-label" id="countLabel"></div>
+<div class="grid" id="grid"></div>
+
+</div>
+
+<script>
+const DATA = [
+  // ── CANALE ITALIANO ──────────────────────────────────────────────────────
+  {ch:"it",name:"Luca Ferrari",company:"Bending Spoons",flag:"🇮🇹",loc:"Milano",cat:"Unicorno",metric:"€11 miliardi valuation",
+   hook:"Finanziò la startup lavorando di notte da McKinsey. Il primo prodotto fallì. Poi costruì l'azienda tech più preziosa d'Italia — acquistando da Milano giganti come Vimeo, Evernote e WeTransfer. La storia più grande e meno raccontata del tech europeo.",
+   story:"La storia più grande e meno raccontata",tags:["acquisizioni","McKinsey","app","bootstrap"]},
+
+  {ch:"it",name:"Alberto Dalmasso",company:"Satispay",flag:"🇮🇹",loc:"Cuneo → Milano",cat:"Fintech",metric:"€1,6 miliardi unicorno",
+   hook:"Anni di rifiuti da parte delle banche italiane che non capivano l'idea. Oggi Satispay è l'app di pagamento più usata in Italia da milioni di persone, con €320M raccolti da Square Capital e altri top investor globali.",
+   story:"La perseveranza paga sempre",tags:["pagamenti","unicorno","PMI","banche"]},
+
+  {ch:"it",name:"Simone Mancini",company:"Scalapay",flag:"🇮🇹",loc:"Sydney → Milano",cat:"Fintech",metric:"€497M — record storico IT",
+   hook:"Si trasferì in Australia, capì il buy-now-pay-later prima di chiunque altro in Europa, poi tornò a casa con il vento in poppa. La sua Serie B da €497M è ancora la raccolta singola più grande nella storia delle startup italiane.",
+   story:"L'italiano che ha reinventato il credito",tags:["BNPL","fintech","Australia","unicorno"]},
+
+  {ch:"it",name:"Luca Rossettini",company:"D-Orbit",flag:"🇮🇹",loc:"Como",cat:"Space",metric:"Leader mondiale in space logistics",
+   hook:"Laureato in ingegneria aerospaziale, Fulbright a Stanford, stage alla NASA. Aveva tutte le ragioni per restare in America. Invece tornò a Como e costruì la più grande azienda di logistica spaziale al mondo, una satellite alla volta.",
+   story:"Da Como alla stazione spaziale",tags:["spazio","NASA","Fulbright","deeptech","aerospace"]},
+
+  {ch:"it",name:"Stefano Buono",company:"newcleo",flag:"🇮🇹",loc:"Torino → Londra",cat:"Deep Tech",metric:"€400M+ raccolti",
+   hook:"Fisico al CERN con Carlo Rubbia (Nobel), co-fondò una società di isotopi medici venduta a Novartis per €2 miliardi, poi raccolse €400M per costruire reattori nucleari alimentati dalle scorie nucleari stesse. Tre carriere in una vita sola.",
+   story:"Da CERN a Novartis a reattori nucleari",tags:["nucleare","CERN","Carlo Rubbia","fisica","deeptech"]},
+
+  {ch:"it",name:"Riccardo Zacconi",company:"King — Candy Crush",flag:"🇮🇹",loc:"Stoccolma → Londra",cat:"Exits & Legacy",metric:"Exit $5,9 miliardi ad Activision",
+   hook:"Un giovane italiano partì senza niente per Stoccolma. Fondò King dopo anni di lotta. Candy Crush divenne il gioco mobile più scaricato della storia. Poi Activision Blizzard acquistò tutto per $5,9 miliardi. Una delle exit più sottovalutate della storia tech.",
+   story:"La storia che l'Italia non si racconta",tags:["gaming","Candy Crush","Svezia","mobile","exit"]},
+
+  {ch:"it",name:"Maria Raga",company:"Depop",flag:"🇮🇹",loc:"Londra",cat:"Exits & Legacy",metric:"Exit $1,6 miliardi ad Etsy",
+   hook:"Entrò in Depop come employee numero 5 a Londra. Scalò fino a CEO. Guidò l'acquisizione da $1,6 miliardi da parte di Etsy, trasformando il marketplace in l'icona fashion della Gen Z. La silenziosa architetta italiana di una delle exit più culturalmente rilevanti del decennio.",
+   story:"L'italiana silenziosa dietro un'icona Gen Z",tags:["fashion","marketplace","Gen Z","Etsy","CEO donna"]},
+
+  {ch:"it",name:"Paolo De Nadai",company:"ScuolaZoo + WeRoad",flag:"🇮🇹",loc:"Padova → Milano",cat:"Media / Community",metric:"€75M fatturato di gruppo",
+   hook:"Fondò ScuolaZoo a 19 anni per postare la foto di un professore addormentato durante la sua maturità. Divenne la più grande community studentesca d'Italia. Poi costruì WeRoad, il leader europeo del travel per giovani adulti che non si conoscono. 160.000 viaggiatori in 103 paesi nel 2024.",
+   story:"Dal prof addormentato a 160k viaggiatori",tags:["community","travel","Gen Z","ScuolaZoo","WeRoad"]},
+
+  {ch:"it",name:"Davide Dattoli",company:"Talent Garden",flag:"🇮🇹",loc:"Brescia → Europa",cat:"Media / Community",metric:"Rete pan-europea di campus",
+   hook:"Partì da uno spazio coworking a Brescia con quasi niente. Lo trasformò nel più grande network europeo di campus per l'innovazione tech, da Milano a Copenaghen, reinventando il modo in cui il continente forma il talento digitale.",
+   story:"Da Brescia al cuore dell'innovazione europea",tags:["coworking","education","campus","community","scale"]},
+
+  {ch:"it",name:"Marco Trombetti",company:"Translated",flag:"🇮🇹",loc:"Roma",cat:"AI",metric:"Leader mondiale nel translation",
+   hook:"Un imprenditore romano che ha scommesso sul connubio tra linguisti umani e machine translation molto prima che fosse di moda. Translated è oggi tra i leader mondiali del settore. Un caso raro di empire building romano, profittevole e silenzioso.",
+   story:"Il monopolio silenzioso delle parole",tags:["AI","traduzione","Roma","NLP","profittevole"]},
+
+  {ch:"it",name:"Massimo Ciociola",company:"Musixmatch",flag:"🇮🇹",loc:"Bologna → Milano",cat:"B2B / SaaS",metric:"Più grande lyrics database al mondo",
+   hook:"Costruì da Bologna il più grande database di testi musicali al mondo, poi lo trasformò nell'infrastruttura dati di Spotify, Apple Music e Amazon. Ogni volta che vedi i testi di una canzone sul telefono, c'è una buona probabilità che vengano da lui.",
+   story:"Il database segreto che muove la musica mondiale",tags:["musica","dati","Spotify","Apple","infrastruttura"]},
+
+  {ch:"it",name:"Veronica Varetta",company:"LIL Milan",flag:"🇮🇹",loc:"New York → Milano",cat:"Consumer Brand",metric:"€1M+ fatturato, pop-up a Londra",
+   hook:"Lasciò un lavoro da Prada a New York, cominciò a fare gioielli in casa, li vendette alle amiche, aprì un Instagram. LIL Milan superò €1M di fatturato nel 2021 e aprì un pop-up a Londra nel 2022. Il manuale del brand building solitario scritto bene.",
+   story:"Da Prada NY a fondatrice di brand",tags:["gioielli","DTC","Prada","Instagram","brand building"]},
+
+  {ch:"it",name:"Teo Musso",company:"Birrificio Baladin",flag:"🇮🇹",loc:"Piozzo (Cuneo)",cat:"Consumer Brand",metric:"Prima birra 100% made in Italy",
+   hook:"Combatté per anni per creare una birra con ingredienti 100% italiani — coltivando lui stesso luppolo, grano e orzo nel Piemonte. Una storia di sovranità alimentare diventata uno dei brand artigianali più ammirati d'Italia e riconosciuti nel mondo della birra indipendente.",
+   story:"La birra che nessuno credeva possibile",tags:["birra artigianale","Piemonte","filiera","agri","food"]},
+
+  {ch:"it",name:"Giorgio Tinacci",company:"Casavo",flag:"🇮🇹",loc:"Milano",cat:"B2B / SaaS",metric:"€843M raccolti — poi la crisi",
+   hook:"Raccolse €843M per diventare il primo iBuyer immobiliare italiano. Poi i tassi d'interesse salirono, il mercato girò e fu costretto a tagliare il 30% dei dipendenti pubblicamente. Una delle storie italiane più oneste su cosa succede quando la musica si ferma — e come si sopravvive.",
+   story:"L'ascesa, la caduta e la risalita",tags:["proptech","real estate","crisi","resilienza","VC"]},
+
+  {ch:"it",name:"Francesco Simoneschi + Matteo de Renzi",company:"TrueLayer",flag:"🇮🇹",loc:"Londra",cat:"Fintech",metric:"Open Banking leader in Europa",
+   hook:"Due italiani che si trasferirono a Londra e costruirono silenziosamente una delle API di Open Banking più critiche d'Europa. Elaborano miliardi in pagamenti ogni anno. Praticamente invisibili ai consumatori, indispensabili per i business.",
+   story:"L'infrastruttura invisibile che muove i soldi europei",tags:["fintech","Open Banking","API","Londra","infrastruttura"]},
+
+  {ch:"it",name:"Claudio Spadacini",company:"Energy Dome",flag:"🇮🇹",loc:"Milano",cat:"Climate",metric:"5ª azienda fondata — batterie CO₂",
+   hook:"Questa è la quinta azienda di Claudio. Energy Dome sviluppa batterie al CO₂ per lo storage di energia a scala di rete — una tecnologia che potrebbe cambiare radicalmente come il mondo immagazzina le energie rinnovabili. Un serial entrepreneur che continua a scommettere sul futuro.",
+   story:"Il serial entrepreneur dell'energia pulita",tags:["energia","rinnovabili","batterie","CO₂","storage"]},
+
+  {ch:"it",name:"Gianluca Cocco + Gaetano De Maio",company:"Qomodo",flag:"🇮🇹",loc:"Silicon Valley → Milano",cat:"Fintech",metric:"Uno dei più grandi pre-seed italiani",
+   hook:"Due serial entrepreneur italiani con exit alle spalle che lasciarono la Silicon Valley per tornare a costruire in patria. Uno dei round pre-seed più grandi mai raccolti in Italia, con i migliori VC europei come Fasanara e Notion Capital.",
+   story:"I migliori tornano a casa per costruire",tags:["fintech","rientro","serial","Silicon Valley","pre-seed"]},
+
+  {ch:"it",name:"Francesco Sciortino",company:"Proxima Fusion",flag:"🇮🇹",loc:"Monaco di Baviera",cat:"Deep Tech",metric:"€50M per un reattore a fusione",
+   hook:"Un fisico italiano del plasma che avrebbe potuto restare in accademia. Invece raccolse €50M in Germania per costruire un reattore a fusione nucleare commerciale. Se ci riesce, l'energia cambierà per sempre. Uno degli scommettitori più audaci del deeptech europeo.",
+   story:"L'italiano che vuole fondere gli atomi in Germania",tags:["fusione nucleare","deeptech","Germania","fisica","clima"]},
+
+  {ch:"it",name:"Andrea Pignataro",company:"ION Group",flag:"🇮🇹",loc:"Lussemburgo → Londra",cat:"Exits & Legacy",metric:"€15+ miliardi di empire",
+   hook:"Uno dei miliardari tech italiani più segreti. Costruì ION Group — software per trading e analytics che alimenta i mercati finanziari globali — in un empire da €15+ miliardi quasi interamente sotto i radar. Nessun PR, nessuna conferenza, nessun noise. Solo potere.",
+   story:"Il miliardario che nessuno conosce",tags:["finanza","trading","B2B","segreto","billionario"]},
+
+  {ch:"it",name:"Matteo Ward",company:"WRÅD",flag:"🇮🇹",loc:"Milano",cat:"Consumer Brand",metric:"Progetti con UN e marchi luxury",
+   hook:"Fashion designer diventato attivista della sostenibilità, poi imprenditore. WRÅD collabora con agenzie ONU e case di moda luxury per ridisegnare le supply chain. La prova che il purpose radicale può essere un modello di business reale.",
+   story:"Riprogettare la moda, letteralmente",tags:["moda","sostenibilità","circolare","ONU","luxury"]},
+
+  {ch:"it",name:"Michele Grazioli",company:"Vedrai",flag:"🇮🇹",loc:"Milano",cat:"AI",metric:"110+ dipendenti, top investor",
+   hook:"Costruì una piattaforma AI per aiutare le PMI italiane — notoriamente tech-scettiche — a prendere decisioni basate sui dati. Sta cercando di modernizzare la spina dorsale dell'economia italiana, una piccola impresa alla volta.",
+   story:"L'AI per chi non si fida dell'AI",tags:["AI","PMI","decision-making","SaaS","Italia"]},
+
+  {ch:"it",name:"Marco Ogliengo + Francesco Scalambrino",company:"Jet HR",flag:"🇮🇹",loc:"Milano",cat:"B2B / SaaS",metric:"€12M Serie A nel primo anno",
+   hook:"Costruirono la piattaforma HR che le PMI italiane stavano aspettando — buste paga, contratti, presenze in un'unica soluzione. €12M raccolti nel primo anno completo. Una delle startup B2B italiane in crescita più rapida.",
+   story:"HR semplice per chi non ha tempo di pensarci",tags:["HR tech","SaaS","PMI","paghe","contratti"]},
+
+  {ch:"it",name:"Fabrizio Del Maffeo",company:"Axelera AI",flag:"🇮🇹",loc:"Milano → Eindhoven",cat:"Deep Tech",metric:"€68M Serie B — chip per AI",
+   hook:"Un imprenditore italiano dell'hardware che costruisce chip per AI in Europa, sfidando il dominio di Nvidia dalla periferia del continente. Uno scommessa rara sul deep tech dei semiconduttori in un momento in cui tutti costruiscono software sopra il silicio americano.",
+   story:"Sfidare Nvidia dall'Europa con un chip",tags:["chip","hardware","AI","semiconduttori","Nvidia"]},
+
+  {ch:"it",name:"Simone Ranucci Brandimarte",company:"Ecosystem builder",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"20+ anni al centro dell'ecosistema",
+   hook:"L'italiano che è stato connettore, investitore e mentor al cuore dell'ecosistema startup italiano per oltre vent'anni. La persona dietro decine di storie di successo. Una conversazione con lui è una mappa completa del tech italiano, con tutto il contesto che manca sempre.",
+   story:"La memoria storica del tech italiano",tags:["ecosystem","mentor","angel","community","storia"]},
+
+  {ch:"it",name:"Luca de Meo",company:"Renault Group (ex-Volkswagen, Fiat)",flag:"🇮🇹",loc:"Parigi",cat:"Exits & Legacy",metric:"Trasforma Renault per l'era EV",
+   hook:"Non è un founder nel senso classico, ma ha fondato un movimento culturale dentro le più grandi case automobilistiche del mondo. Ha portato l'approccio da startup inside Volkswagen, Fiat, Seat e ora guida la trasformazione EV di Renault. L'imprenditore dentro le grandi aziende.",
+   story:"L'imprenditore dentro il colosso",tags:["automotive","EV","corporate innovation","Renault","Fiat"]},
+
+  // ── CANALE EUROPEO ───────────────────────────────────────────────────────
+  {ch:"eu",name:"Daniel Ek",company:"Spotify",flag:"🇸🇪",loc:"Stoccolma",cat:"Exits & Legacy",metric:"$120+ miliardi market cap",
+   hook:"Cresceva scaricando musica piratata come tutti. Poi decise di battere la pirateria costruendo qualcosa di meglio. Ricostruì l'intera industria musicale in meno di un decennio. Uno dei prodotti più conseguenti mai costruiti — e continua a evolversi verso podcast, audiobook, AI.",
+   story:"L'uomo che ha salvato la musica",tags:["musica","streaming","pirateria","Svezia","audio"]},
+
+  {ch:"eu",name:"Sebastian Siemiatkowski",company:"Klarna",flag:"🇸🇪",loc:"Stoccolma",cat:"Fintech",metric:"IPO 2024, $15+ miliardi",
+   hook:"Da teenager lavorò da Burger King e sopravvisse sugli aiuti sociali dopo un'avventura in autostop per l'Europa. Co-fondò Klarna con due amici al college. Inventò il buy-now-pay-later. 150 milioni di clienti. Poi subì un taglio di valutazione brutale e tornò più forte.",
+   story:"Da Burger King a $15 miliardi",tags:["BNPL","fintech","IPO","Svezia","resilienza"]},
+
+  {ch:"eu",name:"Anton Osika + Fabian Hedin",company:"Lovable",flag:"🇸🇪",loc:"Stoccolma",cat:"AI",metric:"$100M ARR in 8 mesi — record mondiale",
+   hook:"Costruirono uno strumento AI che permette a chiunque di creare app web complete descrivendole in linguaggio naturale. Raggiunsero $100M di ARR in 8 mesi — più velocemente di OpenAI, Cursor o qualsiasi software company nella storia. Solo 45 dipendenti.",
+   story:"La crescita più veloce nella storia del software",tags:["AI","vibe-coding","no-code","Svezia","record"]},
+
+  {ch:"eu",name:"Markus Villig",company:"Bolt",flag:"🇪🇪",loc:"Tallinn → Europa",cat:"B2B / SaaS",metric:"45+ paesi, €9 miliardi valuation",
+   hook:"Fondò Bolt a 19 anni in Estonia con $5.000 presi in prestito dai genitori. Costruì un gigante del ride-hailing che ora sfida Uber in 45 paesi tra Europa e Africa. Il più giovane billionario europeo di startup — e stava ancora andando all'università mentre scalava milioni di corse.",
+   story:"19 anni, $5.000, sfidare Uber",tags:["ride-hailing","Estonia","Uber","giovani","Africa"]},
+
+  {ch:"eu",name:"Demis Hassabis",company:"DeepMind → Google DeepMind",flag:"🇬🇧",loc:"Londra",cat:"AI",metric:"Nobel Prize in Chemistry 2024",
+   hook:"Grandmaster di scacchi a 13 anni. Vendette la sua prima azienda di videogame a 26. Fece un dottorato in neuroscienze. Co-fondò DeepMind, venduto a Google per £400M nel 2014. Vinse il Premio Nobel per la Chimica nel 2024 per AlphaFold. Una vita che sembra un romanzo.",
+   story:"Da prodige degli scacchi al Nobel",tags:["AI","Nobel","scacchi","DeepMind","AlphaFold","neuroscienze"]},
+
+  {ch:"eu",name:"Mustafa Suleyman",company:"Inflection AI → Microsoft AI",flag:"🇬🇧",loc:"Londra → Seattle",cat:"AI",metric:"Dirige l'intera divisione AI di Microsoft",
+   hook:"Co-fondò DeepMind con Hassabis, la vendette a Google, poi lasciò per raccogliere $1,3 miliardi per Inflection AI. Microsoft lo assunse — con gran parte del suo team — per dirigere l'intera divisione AI. Una delle mosse di carriera più complesse e discusse del tech.",
+   story:"Il co-fondatore che ha lasciato tutto (due volte)",tags:["AI","Microsoft","DeepMind","policy","leadership"]},
+
+  {ch:"eu",name:"Tom Blomfield",company:"Monzo → Y Combinator",flag:"🇬🇧",loc:"Londra → San Francisco",cat:"Fintech",metric:"Monzo: 9M clienti, $5 miliardi",
+   hook:"Costruì Monzo da zero come una carta corallo diventata virale. Poi ammise pubblicamente di soffrire di depressione grave e pensieri suicidi mentre era CEO. Lasciò, si riprese, diventò partner di Y Combinator. La storia più umana del fintech europeo.",
+   story:"Il fondatore che ha detto la verità sul burnout",tags:["neobank","mental health","YC","depressione","leadership"]},
+
+  {ch:"eu",name:"Carl Pei",company:"OnePlus → Nothing",flag:"🇸🇪",loc:"Londra",cat:"Consumer Brand",metric:"Nothing: $500M valuation",
+   hook:"Svedese-cinese, abbandonò l'università, co-fondò OnePlus dalla sua camera da letto a 22 anni. Poi lasciò tutto per ricominciare con Nothing, esplicitamente per rendere la tecnologia umana di nuovo. Sostenuto da Tony Fadell (inventore dell'iPhone) e Google Ventures.",
+   story:"Abbandonare OnePlus per ricominciare da zero",tags:["hardware","consumer tech","design","OnePlus","Nothing"]},
+
+  {ch:"eu",name:"Taavet Hinrikus",company:"Wise (ex-TransferWise)",flag:"🇪🇪",loc:"Londra → Europa",cat:"Fintech",metric:"$11 miliardi valuation, IPO a Londra",
+   hook:"Fu il primo dipendente di Skype. Vedendo i suoi amici perdere soldi sulle commissioni bancarie delle valute estere mentre lavorava a Londra, costruì Wise come vendetta personale. Cambiò il modo in cui il mondo muove denaro. Un'origin story autentica.",
+   story:"Employee #1 di Skype → miliardario dei pagamenti",tags:["fintech","valuta","Skype","Estonia","IPO"]},
+
+  {ch:"eu",name:"Arthur Mensch + Guillaume Lample + Timothée Lacroix",company:"Mistral AI",flag:"🇫🇷",loc:"Parigi",cat:"AI",metric:"€14 miliardi valuation in 2 anni",
+   hook:"Lasciarono Google DeepMind e Meta, fondarono Mistral nell'aprile 2023, raccolsero €105M di seed in poche settimane — prima ancora di rilasciare un prodotto. La scommessa più audace d'Europa sull'AI sovereignty. Ora la sfida a OpenAI è reale.",
+   story:"L'Europa sfida OpenAI — e fa sul serio",tags:["AI","LLM","OpenAI","Europa","Parigi","seed record"]},
+
+  {ch:"eu",name:"Robin Rombach + Andreas Blattmann",company:"Black Forest Labs",flag:"🇩🇪",loc:"Foresta Nera, Germania",cat:"AI",metric:"FLUX: dentro Meta, Adobe, Canva, xAI",
+   hook:"Studenti di dottorato a Monaco che crearono Stable Diffusion — l'AI di immagini open-source che cambiò tutto. Lasciarono l'accademia, fondarono Black Forest Labs nella Foresta Nera e costruirono FLUX, ora il cuore della generazione di immagini per Meta, Adobe e Canva.",
+   story:"Dallo scantinato universitario al cuore di Adobe e Meta",tags:["AI","immagini","Stable Diffusion","FLUX","open source"]},
+
+  {ch:"eu",name:"Hélène Huby",company:"The Exploration Company",flag:"🇫🇷",loc:"Monaco → Europa",cat:"Space",metric:"Contratto ESA, cargo verso ISS",
+   hook:"Ex dirigente Airbus che mollò tutto per costruire veicoli cargo riutilizzabili per rifornire la Stazione Spaziale Internazionale. In gara contro SpaceX con un'alternativa europea. Una storia di coraggio aziendale, tenacia aerospaziale e la scommessa che l'Europa possa competere nello spazio.",
+   story:"La donna che vuole rifornire la ISS",tags:["spazio","ESA","SpaceX","cargo","ISS","donna"]},
+
+  {ch:"eu",name:"Piotr Dabkowski + Mati Staniszewski",company:"ElevenLabs",flag:"🇵🇱",loc:"Londra / New York",cat:"AI",metric:"$3,3 miliardi valuation",
+   hook:"Due amici polacchi costruirono la piattaforma di voci AI più realistica al mondo. Iniziarono clonando le voci di politici famosi come esperimento. Oggi ElevenLabs alimenta contenuti per Netflix, editori e milioni di creator in tutto il mondo. L'AI audio è polacca.",
+   story:"Le voci dell'AI vengono dalla Polonia",tags:["AI","voice","Polonia","audio","media","content"]},
+
+  {ch:"eu",name:"Daniel Dines",company:"UiPath",flag:"🇷🇴",loc:"Bucarest → New York",cat:"B2B / SaaS",metric:"IPO $35 miliardi — più grande tech EU ever",
+   hook:"Un ingegnere software romeno che costruì tool interni da Microsoft. Fondò UiPath a Bucarest per automatizzare i processi aziendali ripetitivi. Lo portò a New York e poi in borsa nell'IPO tech europeo più grande della storia. La rivoluzione silenziosa che ha cambiato come lavorano le aziende.",
+   story:"Il romeno che ha automatizzato le aziende del mondo",tags:["RPA","automazione","Romania","Microsoft","IPO"]},
+
+  {ch:"eu",name:"Pieter Levels",company:"Nomad List + Remote OK + altri",flag:"🇳🇱",loc:"Nomade digitale",cat:"B2B / SaaS",metric:"$4M+ ARR completamente da solo",
+   hook:"L'icona anti-VC. Costruì Nomad List, Remote OK e una dozzina di altri prodotti completamente da solo, senza dipendenti, senza investitori, senza ufficio. Genera milioni di dollari di revenue da un laptop su una spiaggia. Il manifesto vivente del movimento indie hacker.",
+   story:"Un laptop, zero dipendenti, milioni di dollari",tags:["indie hacker","nomade digitale","solo","anti-VC","bootstrapped"]},
+
+  {ch:"eu",name:"Guillaume Pousaz",company:"Checkout.com",flag:"🇨🇭",loc:"Londra/Dubai",cat:"Fintech",metric:"$40 miliardi valuation",
+   hook:"Imprenditore libanese-svizzero che costruì Checkout.com quasi nell'invisibilità — nessuna PR, nessun hype — per diventare il fintech privato più prezioso d'Europa. Una lezione su cosa significa esecuzione silenziosa e implacabile.",
+   story:"Il miliardario che odia i comunicati stampa",tags:["fintech","pagamenti","infrastruttura","B2B","Svizzera"]},
+
+  {ch:"eu",name:"Bertrand Piccard",company:"Solar Impulse",flag:"🇨🇭",loc:"Ginevra",cat:"Climate",metric:"Round the world senza carburante",
+   hook:"Psichiatra svizzero e esploratore di terza generazione. Volò intorno al mondo su un aereo a energia solare senza una goccia di carburante. Poi costruì una fondazione che ha identificato 1.000 soluzioni clean tech già profittevoli oggi. Esploratore, medico, imprenditore: la definizione di poliedrico.",
+   story:"Il volo attorno al mondo senza carburante",tags:["energia solare","aviazione","clima","esploratore","Svizzera"]},
+
+  {ch:"eu",name:"Céline Lazorthes",company:"Leetchi / Mangopay",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"Due exit di successo",
+   hook:"Una delle fondatrici fintech pioniere della Francia, molto prima che il termine esistesse. Costruì Leetchi come tool per raccogliere soldi in gruppo, poi Mangopay come infrastruttura di pagamento per marketplace. Due exit, decenni prima che essere una donna fondatrice in fintech fosse normale.",
+   story:"La pioniera del fintech francese",tags:["fintech","donna","Francia","marketplace","exit","payments"]},
+
+  {ch:"eu",name:"Nick D'Aloisio",company:"Summly → Yahoo",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Venduto a Yahoo a 17 anni",
+   hook:"A 15 anni costruì un'app di riassunto news nella sua camera da letto a Londra. A 17 anni Yahoo l'acquistò per circa $30 milioni, rendendolo uno dei fondatori più giovani ad aver ricevuto capitali istituzionali nella storia. Cosa successe dopo è la storia che nessuno racconta.",
+   story:"Il 17enne che vendette a Yahoo",tags:["teenager","Yahoo","exit","AI","news","Londra"]},
+
+  {ch:"eu",name:"Niklas Östberg",company:"Delivery Hero",flag:"🇸🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"€12+ miliardi market cap, 70+ paesi",
+   hook:"Uno svedese che si trasferì a Berlino e costruì la più grande azienda di food delivery al mondo — operativa in 70+ paesi dove Uber Eats non mette nemmeno piede. Un titano del tech europeo costruito sull'espansione internazionale implacabile e la logistica ingrata.",
+   story:"Il cibo consegnato in 70 paesi",tags:["food delivery","Berlino","Svezia","marketplace","logistica"]},
+
+  {ch:"eu",name:"Nik Storonsky",company:"Revolut",flag:"🇷🇺",loc:"Londra",cat:"Fintech",metric:"$75 miliardi — più grande private co EU",
+   hook:"Fisico russo frustrato dalle commissioni di cambio mentre viaggiava. Costruì Revolut — l'azienda privata più preziosa d'Europa con 65 milioni di clienti in 48 paesi. Rinunciò alla cittadinanza russa nel 2022 dopo l'invasione dell'Ucraina. Una storia piena di sfumature.",
+   story:"Il fisico che ha battuto le banche",tags:["neobank","fintech","Russia","IPO","globale","FX"]},
+
+  {ch:"eu",name:"Jonas Andrulis",company:"Aleph Alpha",flag:"🇩🇪",loc:"Heidelberg",cat:"AI",metric:"€500M+ raccolti, AI sovrana europea",
+   hook:"Ex ricercatore AI di Apple che costruisce la risposta sovrana europea a GPT-4. Aleph Alpha è supportata dal governo tedesco e dalle maggiori corporate europee. La startup AI più politicamente carica d'Europa — e la più seria nel prendere posizione sulla sovereignty dei dati.",
+   story:"L'AI europea che non si vende agli americani",tags:["AI","sovranità","Germania","LLM","governo","policy"]},
+
+  {ch:"eu",name:"Victor van Tol + co-founders",company:"Framer",flag:"🇳🇱",loc:"Amsterdam",cat:"B2B / SaaS",metric:"Competitor di Figma con AI",
+   hook:"Fondatori che avevano venduto un design studio a Facebook nel 2011. Tornarono per costruire Framer — lo strumento di design web che ora sfida Figma con componenti AI nativi. Una storia di seconda opportunità nel mondo del design tool.",
+   story:"Venduto a Facebook, poi ricominciato",tags:["design","no-code","Figma","web","AI","Olanda"]},
+
+  {ch:"eu",name:"Magnus Carlsen",company:"Play Magnus Group → Chess.com",flag:"🇳🇴",loc:"Norvegia/Oslo",cat:"Exits & Legacy",metric:"Exit a Chess.com, migliore di sempre",
+   hook:"Il più grande giocatore di scacchi della storia ha fondato Play Magnus per democratizzare il gioco — e poi venduto la compagnia a Chess.com. Ma la storia imprenditoriale vera riguarda come ha trasformato gli scacchi in sport mainstream, l'AI in allenatore, e se stesso in brand globale.",
+   story:"Il campione che ha capito il business",tags:["scacchi","sport","AI","Norvegia","brand","Chess.com"]},
+
+  {ch:"eu",name:"Tine Thygesen",company:"Serial founder + voce pubblica",flag:"🇩🇰",loc:"Berlino/Copenaghen",cat:"Media / Community",metric:"Voce più influente sul founder life EU",
+   hook:"Serial tech entrepreneur danese che ha costruito e venduto più aziende, ora una delle voci più rispettate d'Europa su leadership, salute mentale dei founder, e cosa l'ecosistema europeo sbaglia strutturalmente. Una conversazione rara e necessaria.",
+   story:"La voce che l'Europa aspettava",tags:["leadership","founder life","Danimarca","ecosistema","mental health"]},
+
+  {ch:"eu",name:"Eiso Kant",company:"Poolside AI (ex-GitHub Copilot)",flag:"🇳🇱",loc:"San Francisco / Europa",cat:"AI",metric:"$500M+ raccolti per AI coding",
+   hook:"Olandese che ha costruito e venduto una startup all'origine di GitHub Copilot, poi fondò Poolside AI per costruire la prossima generazione di AI per il coding. Un europeo al cuore di una delle transizioni più importanti nel software development.",
+   story:"L'europeo dietro GitHub Copilot — e il passo successivo",tags:["AI","coding","GitHub","Olanda","software"]},
+
+  {ch:"eu",name:"Hjalmar Nilsonne",company:"Neko Health",flag:"🇸🇪",loc:"Stoccolma",cat:"Deep Tech",metric:"$1,8 miliardi valuation",
+   hook:"Co-fondò Neko Health con il fondatore di Spotify Daniel Ek, con una missione semplice e ambiziosa: full-body scan per la prevenzione, accessibili a tutti. Raccolse $260M di Serie B nel 2025. La preventive health diventa finalmente un'azienda reale.",
+   story:"Prevenire le malattie prima che inizino",tags:["healthtech","prevenzione","Spotify","Svezia","scanning"]},
+
+  // ── NUOVI CANALE ITALIANO ────────────────────────────────────────────────
+  {ch:"it",name:"Benedetta Arese Lucini",company:"Oval Money",flag:"🇮🇹",loc:"Milano",cat:"Fintech",metric:"€12M raccolti",
+   hook:"Ex GM di Uber Italia che lasciò una delle carriere più brillanti del tech italiano per costruire un'app di risparmio e investimento. Ora riparte con nuovi progetti nel wealth management accessibile.",
+   story:"Da Uber Italia a costruire la finanza personale",tags:["fintech","Uber","female","wealth","app"]},
+  {ch:"it",name:"Filippo Riva",company:"Milkman",flag:"🇮🇹",loc:"Milano",cat:"Climate",metric:"€20M+ raccolti",
+   hook:"Costruì Milkman — logistica last-mile sostenibile per retailer — e si aggiudicò Amazon, Esselunga, Carrefour come clienti. Prova che la delivery può essere green E profittevole.",
+   story:"La delivery sostenibile che i grandi retailer volevano",tags:["logistica","sustainability","delivery","retail","climate"]},
+  {ch:"it",name:"Diego Piacentini",company:"Vento Fund",flag:"🇮🇹",loc:"Torino",cat:"Exits & Legacy",metric:"Ex EVP Amazon, commissario gov.",
+   hook:"Ex Executive VP di Amazon Europa che lasciò tutto per 2 anni di servizio pubblico — commissario straordinario per la trasformazione digitale del governo italiano. Poi fondò Vento Fund per investire in startup italiane.",
+   story:"Da Amazon alla Presidenza del Consiglio — e poi al VC",tags:["Amazon","governo","VC","digital-transformation","Torino"]},
+  {ch:"it",name:"Paolo Barberis",company:"Nana Bianca",flag:"🇮🇹",loc:"Firenze",cat:"Media / Community",metric:"Studio leader fuori Milano",
+   hook:"Costruì il principale startup studio e acceleratore nell'Italia centrale da Firenze — dimostrando che si può costruire tech di qualità fuori da Milano.",
+   story:"Florence is a startup city too",tags:["Firenze","startup-studio","ecosystem","accelerator","non-Milano"]},
+  {ch:"it",name:"Ruggero Frezza",company:"M31",flag:"🇮🇹",loc:"Padova",cat:"Deep Tech",metric:"50+ spin-off universitari",
+   hook:"Fondò M31 da Padova — il principale acceleratore di deep tech universitario italiano — portando decine di spin-off dalla ricerca al mercato.",
+   story:"Il CERN dell'accelerazione italiana",tags:["Padova","deeptech","spinoff","università","accelerator"]},
+  {ch:"it",name:"Francesco Perticarari",company:"Silicon Roundabout Ventures",flag:"🇮🇹",loc:"Londra",cat:"Exits & Legacy",metric:"VC da ex fruttivendolo",
+   hook:"Italiano che lavorò come fruttivendolo a Londra, costruì la più grande community di deep tech in Europa, e divenne VC senza nessuna formazione formale. La storia più assurda e bella dell'ecosistema.",
+   story:"Da fruttivendolo a VC di deep tech a Londra",tags:["Londra","VC","deeptech","community","storia-impossibile"]},
+  {ch:"it",name:"Gianluca Dettori",company:"Primomiglio SGR",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Decennio come top investor IT",
+   hook:"Uno dei più importanti investitori early-stage italiani dell'ultimo decennio. Ha visto nascere, crescere e scalare decine di startup — una conversazione con lui è un corso accelerato sull'ecosistema.",
+   story:"La memoria viva dell'investimento early-stage italiano",tags:["VC","early-stage","ecosystem","angel","Milano"]},
+  {ch:"it",name:"Claudia Pingue",company:"Cariplo Factory",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Centinaia di startup supportate",
+   hook:"Dirige Cariplo Factory — il braccio di innovazione aperta di Fondazione Cariplo — avendo supportato centinaia di startup e scaleup italiane. Il volto dell'innovazione non-profit italiana.",
+   story:"L'innovazione che parte dalla fondazione",tags:["ecosystem","non-profit","Cariplo","innovation","Milano"]},
+  {ch:"it",name:"Gianluca Cocco",company:"Qomodo",flag:"🇮🇹",loc:"Silicon Valley → Milano",cat:"Fintech",metric:"Record pre-seed IT",
+   hook:"Serial entrepreneur con exit alle spalle che lasciò Silicon Valley per tornare in Italia e costruire Qomodo — BNPL per le PMI. Uno dei pre-seed più grandi mai raccolti in Italia.",
+   story:"I migliori tornano a casa per costruire",tags:["fintech","BNPL","PMI","Silicon-Valley","rientro"]},
+  {ch:"it",name:"Fabrizio Del Maffeo",company:"Axelera AI",flag:"🇮🇹",loc:"Milano → Eindhoven",cat:"Deep Tech",metric:"€68M Serie B",
+   hook:"Costruisce chip per AI in Europa per sfidare Nvidia — da Milano. Una scommessa rara sull'hardware in un mondo di software.",
+   story:"Il chip europeo che vuole battere Nvidia",tags:["chip","hardware","AI","Nvidia","semiconduttori"]},
+  {ch:"it",name:"Michele Grazioli",company:"Vedrai",flag:"🇮🇹",loc:"Milano",cat:"AI",metric:"110+ dipendenti",
+   hook:"Costruì Vedrai per portare la AI decisionale alle PMI italiane — il segmento più grande e meno tech-savvy dell'economia nazionale.",
+   story:"L'AI per chi non si fida dell'AI",tags:["AI","PMI","decision-making","SaaS","Italia"]},
+  {ch:"it",name:"Chiara Canepa",company:"Unobravo",flag:"🇮🇹",loc:"Milano",cat:"B2B / SaaS",metric:"Leader psicologia online in IT",
+   hook:"Co-fondò la piattaforma leader di psicologia online in Italia quando la salute mentale era ancora largamente tabù nella cultura italiana.",
+   story:"Sdoganare la salute mentale in Italia",tags:["mental-health","healthtech","psicologia","female","taboo"]},
+  {ch:"it",name:"Andrea Pignataro",company:"ION Group",flag:"🇮🇹",loc:"Lussemburgo → Londra",cat:"Exits & Legacy",metric:"€15B+ empire — zero PR",
+   hook:"Il miliardario tech italiano più segreto d'Europa. Costruì ION Group — software per i mercati finanziari globali — senza mai rilasciare un'intervista. Un empire da €15B nell'ombra totale.",
+   story:"Il miliardario che nessuno conosce",tags:["finanza","trading","B2B","segreto","billionario"]},
+  {ch:"it",name:"Claudio Spadacini",company:"Energy Dome",flag:"🇮🇹",loc:"Milano",cat:"Climate",metric:"5ª azienda — CO₂ batteries",
+   hook:"Quinta azienda fondata. Energy Dome costruisce batterie al CO₂ per immagazzinare energia rinnovabile su scala di rete. Un serial entrepreneur che continua a scommettere sul futuro energetico.",
+   story:"Il serial entrepreneur dell'energia pulita",tags:["energia","climate","CO2","storage","serial"]},
+  {ch:"it",name:"Matteo Ward",company:"WRÅD",flag:"🇮🇹",loc:"Milano",cat:"Consumer Brand",metric:"Lavora con UN e brand luxury",
+   hook:"Fashion designer che collabora con le Nazioni Unite e marchi luxury per ridisegnare le supply chain della moda verso la circolarità. Purpose come modello di business.",
+   story:"Riprogettare la moda, letteralmente",tags:["moda","sustainability","UN","luxury","circular"]},
+  {ch:"it",name:"Jacopo Sebastio",company:"Velasca",flag:"🇮🇹",loc:"Milano",cat:"Consumer Brand",metric:"€30M+ fatturato, store globali",
+   hook:"Fondò Velasca per portare le scarpe artigianali italiane direttamente ai consumatori globali, saltando i distributori. Da Milano a New York, Londra, Parigi.",
+   story:"La scarpa italiana che ha saltato i distributori",tags:["scarpe","DTC","artigianale","moda","globale"]},
+  {ch:"it",name:"Jacopo Fo",company:"Zenzero/Podcastory",flag:"🇮🇹",loc:"Umbria",cat:"Media / Community",metric:"Media storytelling innovativo",
+   hook:"Figlio di Dario Fo, costruì formati media sperimentali in Umbria. Una storia sull'innovazione creativa lontano dai grandi centri e sull'eredità culturale come leva imprenditoriale.",
+   story:"Ereditare la creatività e reinventarla",tags:["media","storytelling","Umbria","creatività","eredità"]},
+  {ch:"it",name:"Edoardo Ganzerla",company:"Buzzoole",flag:"🇮🇹",loc:"Napoli → Milano",cat:"AI",metric:"Leader influencer marketing",
+   hook:"Costruì la principale piattaforma di influencer marketing tecnologico in Italia, usando AI per matchare brand e creator. Da Napoli con orgoglio.",
+   story:"L'influencer marketing diventa una scienza — da Napoli",tags:["influencer","marketing","AI","Napoli","creator-economy"]},
+  {ch:"it",name:"Luca Capone",company:"Jointly",flag:"🇮🇹",loc:"Milano",cat:"B2B / SaaS",metric:"Welfare aziendale digitale",
+   hook:"Costruì Jointly — la piattaforma di welfare aziendale digitale — in un mercato sottovalutato che vale miliardi. Rende i benefit aziendali davvero utili ai dipendenti.",
+   story:"Il welfare aziendale finalmente funziona",tags:["welfare","HR","B2B","benefit","dipendenti"]},
+  {ch:"it",name:"Marta Mainieri",company:"Collaboriamo",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Pioniera economia collaborativa IT",
+   hook:"Prima voce italiana sulla sharing economy — la persona che ha raccontato e costruito l'ecosistema dell'economia collaborativa in Italia prima che diventasse mainstream.",
+   story:"La donna che ha spiegato la sharing economy all'Italia",tags:["sharing-economy","community","platform","media","pioneer"]},
+  {ch:"it",name:"Giuseppe Donvito",company:"P101",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Primo VC tech-focused italiano",
+   hook:"Fondò P101 — il primo fondo VC focalizzato sul tech italiano — quando nessuno ci credeva. Ha visto e finanziato il meglio della prima generazione di startup italiane.",
+   story:"Il primo a scommettere sulle startup italiane",tags:["VC","P101","early-stage","pioneer","italiano"]},
+  {ch:"it",name:"Edoardo Narduzzi",company:"Matrix / vari",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Serial imprenditore e autore",
+   hook:"Serial entrepreneur e uno dei commentatori più franchi del tech e dell'innovazione italiana. Ha costruito e venduto multiple aziende tech.",
+   story:"La voce più scomoda del tech italiano",tags:["serial","tech","media","commentatore","Italia"]},
+  {ch:"it",name:"Luca Schiavon",company:"Supermercato24",flag:"🇮🇹",loc:"Verona → Milano",cat:"B2B / SaaS",metric:"Leader grocery delivery IT",
+   hook:"Fondò Supermercato24 — la piattaforma di consegna della spesa a domicilio — da Verona, molto prima che il grocery delivery diventasse di moda. Poi acquisito da Everli.",
+   story:"La spesa a casa prima che fosse cool",tags:["grocery","delivery","marketplace","Verona","exit"]},
+  {ch:"it",name:"Roberto Magnifico",company:"Talent.io",flag:"🇮🇹",loc:"Parigi → Milano",cat:"B2B / SaaS",metric:"Recruiting tech per developer",
+   hook:"Costruì Talent.io — il marketplace per developer tech in Europa — portando un modello di recruiting radicalmente più trasparente per i professionisti tech.",
+   story:"Il recruiting che mette il developer al centro",tags:["recruiting","tech","developer","marketplace","HR"]},
+  {ch:"it",name:"Daniele Pampuri",company:"Radicalbit",flag:"🇮🇹",loc:"Milano",cat:"AI",metric:"AI monitoring per enterprise",
+   hook:"Costruisce la piattaforma di monitoring per modelli AI in produzione — risolvendo uno dei problemi più critici e meno sexy dell'AI enterprise.",
+   story:"Il controllore dei controllori AI",tags:["AI","monitoring","MLOps","enterprise","B2B"]},
+  {ch:"it",name:"Carlo Gualandri",company:"Soldo",flag:"🇮🇹",loc:"Londra",cat:"Fintech",metric:"€180M raccolti",
+   hook:"Fondò Soldo — la piattaforma di spese aziendali per team — da Londra. Uno dei fintech italiani di maggiore successo nell'arena internazionale.",
+   story:"La carta aziendale che pensa",tags:["fintech","spese","B2B","Londra","team"]},
+  {ch:"it",name:"Emanuele Lauro",company:"Scorpio Tankers",flag:"🇮🇹",loc:"Monaco",cat:"Exits & Legacy",metric:"Fleet da 130+ navi",
+   hook:"Costruì Scorpio Tankers fino a diventare uno degli operatori di shipping tankers più grandi al mondo — un settore raramente coperto dal racconto tech ma pieno di innovazione.",
+   story:"L'innovazione si nasconde anche nel trasporto marittimo",tags:["shipping","maritime","Monaco","international","fleet"]},
+  {ch:"it",name:"Andrea Rangone",company:"Digital360",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Leader media B2B tech IT",
+   hook:"Fondò Digital360 — il principale gruppo media e advisory per la digital transformation in Italia — costruendo il ponte tra ricerca universitaria e decisori aziendali.",
+   story:"Chi informa chi trasforma l'Italia digitale",tags:["media","B2B","digital-transformation","advisory","università"]},
+  {ch:"it",name:"Agostino Politi",company:"Milkman co-founder",flag:"🇮🇹",loc:"Milano",cat:"Climate",metric:"Co-fondatore logistica green",
+   hook:"Co-fondò Milkman portando la logistica sostenibile alle grandi catene retail italiane. Una storia di B2B tech con impatto climatico tangibile.",
+   story:"Il co-fondatore della logistica verde",tags:["logistica","green","B2B","retail","supply-chain"]},
+  {ch:"it",name:"Giovanni Daprà",company:"Moneyfarm",flag:"🇮🇹",loc:"Milano → Londra",cat:"Fintech",metric:"€240M raccolti, UK expansion",
+   hook:"Co-costruì il più grande gestore patrimoniale digitale italiano, espandendosi in UK e Germania. Democratizzare l'investimento in un paese che mette tutto sotto il materasso.",
+   story:"Insegnare agli italiani ad investire",tags:["wealth","investing","fintech","UK","democratizzazione"]},
+  {ch:"it",name:"Luca Mastella",company:"Learnn",flag:"🇮🇹",loc:"Milano",cat:"B2B / SaaS",metric:"La Netflix della formazione IT",
+   hook:"Costruì Learnn — la piattaforma di formazione professionale in italiano più grande — in un mercato dominato dall'inglese e dall'offline.",
+   story:"La Netflix della formazione professionale italiana",tags:["EdTech","formazione","italiano","Netflix","professionale"]},
+  {ch:"it",name:"Carlo Natello",company:"Smartpricing",flag:"🇮🇹",loc:"Trento",cat:"B2B / SaaS",metric:"Top LinkedIn startup IT 2023",
+   hook:"Dynamic pricing per hotel e strutture ricettive italiane — costruito da Trento, scelto da migliaia di strutture. LinkedIn startup of the year 2023 in Italia.",
+   story:"Il pricing intelligente che salva gli hotel italiani",tags:["pricing","hotel","hospitality","B2B","Trento"]},
+  {ch:"it",name:"Antonio Augeri",company:"Ogyre",flag:"🇮🇹",loc:"Milano",cat:"Climate",metric:"1M+ kg plastica raccolta",
+   hook:"Costruì Ogyre — la piattaforma che paga i pescatori per raccogliere plastica dall'oceano durante le loro uscite. Impatto reale, modello elegante.",
+   story:"Pagare i pescatori per salvare il mare",tags:["ocean","plastic","climate","impact","pesca"]},
+  {ch:"it",name:"Mattia Montepara",company:"Sibill",flag:"🇮🇹",loc:"Milano",cat:"Fintech",metric:"€6.2M, backed by Exor",
+   hook:"Costruisce la piattaforma di cash flow management per le PMI italiane — il problema più grande e meno risolto dell'economia italiana.",
+   story:"Il cash flow delle PMI italiane finalmente si governa",tags:["fintech","PMI","cashflow","Exor","B2B"]},
+  {ch:"it",name:"Valentino Megale",company:"Softcare Studios",flag:"🇮🇹",loc:"Milano",cat:"Deep Tech",metric:"VR per healthcare",
+   hook:"Usa la realtà virtuale per ridurre il dolore nei pazienti ospedalieri e in terapia. Una delle applicazioni più umane e meno note del VR.",
+   story:"La realtà virtuale che allevia il dolore",tags:["VR","healthcare","deeptech","ospedale","innovazione"]},
+  {ch:"it",name:"Tobia De Angelis",company:"TeamSystem",flag:"🇮🇹",loc:"Pesaro",cat:"B2B / SaaS",metric:"Leader ERP per PMI italiane",
+   hook:"Ha scalato TeamSystem — il principale software gestionale per le PMI italiane — trasformandolo in una piattaforma cloud moderna da una storia industriale marchigiana.",
+   story:"Il software che fa girare le PMI italiane",tags:["ERP","PMI","cloud","software","Pesaro"]},
+  {ch:"it",name:"Vincenzo Ferrara",company:"Soplaya",flag:"🇮🇹",loc:"Roma",cat:"B2B / SaaS",metric:"Marketplace B2B food",
+   hook:"Costruisce il marketplace B2B per i ristoratori italiani — portando ordini, fornitori e logistica in un'unica piattaforma. Food + tech da Roma.",
+   story:"Il retrobottega dei ristoranti italiani diventa digitale",tags:["food","B2B","marketplace","ristoranti","Roma"]},
+  {ch:"it",name:"Enrico Pfaff",company:"Ambyint/vari",flag:"🇮🇹",loc:"Milano",cat:"AI",metric:"AI per oil & gas",
+   hook:"Costruisce soluzioni AI per l'industria energetica — uno dei settori con più dati e meno algoritmi buoni.",
+   story:"L'AI nell'industria che nessuno vuole toccare",tags:["AI","energy","oil","industrial","B2B"]},
+  {ch:"it",name:"Lucrezia Lucotti",company:"360 Capital",flag:"🇮🇹",loc:"Parigi",cat:"Media / Community",metric:"Bridge IT-FR nell'early stage",
+   hook:"VC italiana a Parigi — uno dei pochi ponti reali tra gli ecosistemi startup francese e italiano. Investe in early stage cross-border.",
+   story:"Il ponte tra startup italiane e capitali francesi",tags:["VC","Francia","early-stage","cross-border","female"]},
+  {ch:"it",name:"Stefano Bernardi",company:"Mouro Capital",flag:"🇮🇹",loc:"Madrid",cat:"Media / Community",metric:"VC fintech backed by Santander",
+   hook:"Italian VC partner a Madrid nel fondo fintech di Santander. Uno sguardo raro sul fintech europeo dall'interno di una grande banca.",
+   story:"Il fintech europeo visto dall'interno di una banca",tags:["VC","fintech","Santander","Madrid","banca"]},
+  {ch:"it",name:"Francesca Melandri",company:"Bending Spoons early",flag:"🇮🇹",loc:"Milano",cat:"Exits & Legacy",metric:"Early team — cultura aziendale",
+   hook:"Parte del team originale di Bending Spoons. Una storia interna su come si costruisce la cultura di un'azienda da zero e cosa significa lavorare nella startup italiana di maggior valore.",
+   story:"Come si costruisce la cultura di un unicorno",tags:["cultura","team","Bending-Spoons","startup-life","inside"]},
+  {ch:"it",name:"Simone Ranucci Brandimarte",company:"Ecosystem builder",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"20+ anni al centro IT",
+   hook:"Connettore, investitore, mentor al cuore dell'ecosistema italiano per oltre vent'anni. Una conversazione con lui è una mappa completa del tech italiano — con tutto il contesto che manca sempre.",
+   story:"La memoria storica del tech italiano",tags:["ecosystem","mentor","angel","community","storia"]},
+  {ch:"it",name:"Francesco Nazari Fusetti",company:"Alkemy",flag:"🇮🇹",loc:"Milano",cat:"B2B / SaaS",metric:"Leader digital transformation IT",
+   hook:"Co-fondò e portò in borsa Alkemy — la principale società italiana di digital transformation per grandi aziende — dimostrando che si può fare IPO tech anche in Italia.",
+   story:"L'IPO tech italiano che nessuno celebra",tags:["digital-transformation","IPO","B2B","enterprise","Milano"]},
+  {ch:"it",name:"Miriam Bertoli",company:"consulente/autrice",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Voce digital marketing IT",
+   hook:"Una delle voci più autorevoli del digital marketing italiano — autrice, consulente, formatrice. La persona che ha insegnato il web marketing a una generazione.",
+   story:"La donna che ha insegnato il web marketing all'Italia",tags:["digital-marketing","media","autrice","formazione","community"]},
+  {ch:"it",name:"Paolo Gesess",company:"United Ventures",flag:"🇮🇹",loc:"Milano",cat:"Media / Community",metric:"Uno dei maggiori VC italiani",
+   hook:"Fondò United Ventures — uno dei principali fondi VC tech in Italia — e da allora ha co-investito nelle migliori startup italiane della decade.",
+   story:"Il VC che ci crede davvero",tags:["VC","United-Ventures","early-stage","Italia","tech"]},
+  {ch:"it",name:"Camilla Cionini Visani",company:"Bain Capital/vari",flag:"🇮🇹",loc:"Londra",cat:"Media / Community",metric:"Investor female tech EU",
+   hook:"Investitrice italiana a Londra, voce del talento italiano nei mercati internazionali del VC.",
+   story:"Il talento italiano che conquista Londra nel VC",tags:["VC","Londra","female","investor","italiana-abroad"]},
+  {ch:"it",name:"Andrea Traversone",company:"Amadeus Capital",flag:"🇮🇹",loc:"Cambridge",cat:"Media / Community",metric:"Deep tech VC Cambridge",
+   hook:"Italian VC nel cuore dell'ecosistema di Cambridge — il ponte tra il deep tech britannico e gli investitori europei.",
+   story:"L'italiano nel cuore di Cambridge",tags:["VC","Cambridge","deeptech","UK","bridge"]},
+  {ch:"it",name:"Marco Saletta",company:"Jollibee Italia/ex KFC",flag:"🇮🇹",loc:"Milano",cat:"Consumer Brand",metric:"Operations fast food innovation",
+   hook:"Ha portato innovazione operativa e digitale nel franchise della ristorazione italiana — un settore enorme e pochissimo raccontato.",
+   story:"Fare innovazione nel fast food italiano",tags:["food","franchise","operazioni","consumer","digitale"]},
+  {ch:"it",name:"Luca de Meo",company:"Renault Group",flag:"🇮🇹",loc:"Parigi",cat:"Exits & Legacy",metric:"CEO Renault — trasformazione EV",
+   hook:"L'italiano che dirige la trasformazione EV di Renault. Ex Fiat, Volkswagen, Seat. Il founder dentro il colosso — l'approccio startup applicato all'industria automobilistica europea.",
+   story:"L'imprenditore dentro il colosso dell'auto",tags:["automotive","EV","Renault","corporate-innovation","CEO"]},
+  {ch:"it",name:"Daniela Livio",company:"The Quid",flag:"🇮🇹",loc:"Milano",cat:"AI",metric:"AI per l'inclusione lavorativa",
+   hook:"Usa l'intelligenza artificiale per aiutare persone fragili — ex detenuti, rifugiati, donne in difficoltà — a trovare lavoro. La tech con la coscienza.",
+   story:"L'AI al servizio dei più vulnerabili",tags:["AI","social-impact","inclusione","lavoro","female"]},
+
+  // ── NUOVI CANALE EUROPEO ─────────────────────────────────────────────────
+  {ch:"eu",name:"Tom Blomfield",company:"Monzo → Y Combinator",flag:"🇬🇧",loc:"Londra",cat:"Fintech",metric:"Monzo: 9M clienti, $5B",
+   hook:"Costruì Monzo, poi ammise pubblicamente di soffrire di depressione grave e pensieri suicidi mentre era CEO. Lasciò, si riprese, divenne partner YC. La storia più umana del fintech europeo.",
+   story:"Il fondatore che ha detto la verità sul burnout",tags:["neobank","mental-health","YC","burnout","leadership"]},
+  {ch:"eu",name:"Demis Hassabis",company:"DeepMind / Google",flag:"🇬🇧",loc:"Londra",cat:"AI",metric:"Nobel Prize Chemistry 2024",
+   hook:"Grandmaster di scacchi a 13 anni. PhD in neuroscienze. Co-fondò DeepMind, venduto a Google. Nobel 2024 per AlphaFold. Una vita che sembra un romanzo.",
+   story:"Da prodige degli scacchi al Nobel",tags:["AI","Nobel","scacchi","DeepMind","AlphaFold"]},
+  {ch:"eu",name:"Mustafa Suleyman",company:"Inflection AI → Microsoft AI",flag:"🇬🇧",loc:"Londra → Seattle",cat:"AI",metric:"Dirige divisione AI Microsoft",
+   hook:"Co-fondò DeepMind, lasciò Google, raccolse $1.3B per Inflection, poi Microsoft lo assunse con il suo team per dirigere l'intera AI division. La mossa più complessa nel tech.",
+   story:"Il co-fondatore che ha lasciato tutto — due volte",tags:["AI","Microsoft","DeepMind","policy","leadership"]},
+  {ch:"eu",name:"Anne Boden",company:"Starling Bank",flag:"🇬🇧",loc:"Londra",cat:"Fintech",metric:"£500M+ raccolti, unicorno",
+   hook:"Fondò una banca a 54 anni dopo 30 anni nel banking tradizionale. L'anti-tesi del mito del giovane founder — esperienza profonda come superpotere.",
+   story:"La CEO che ha fondato una banca a 54 anni",tags:["neobank","female","banking","age","UK"]},
+  {ch:"eu",name:"Matt Clifford",company:"Entrepreneur First",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"$330M+ — talent-first VC",
+   hook:"Co-fondò EF che trova persone eccezionali PRIMA che abbiano un'idea. Anche advisor del governo UK sull'AI. Il VC che investe nelle persone, non nei business plan.",
+   story:"Il VC che investe nelle persone non nelle idee",tags:["EF","talent","VC","company-creation","AI-policy"]},
+  {ch:"eu",name:"Greg Jackson",company:"Octopus Energy",flag:"🇬🇧",loc:"Londra",cat:"Climate",metric:"$6B+ unicorno, 2° utility UK",
+   hook:"Costruì una utility energetica tech-native che divenne la seconda in UK. Ora esporta il suo software alle utility di tutto il mondo.",
+   story:"La startup che ha battuto le grandi utility inglesi",tags:["energy","climate","UK","tech-native","disruption"]},
+  {ch:"eu",name:"Romi Savova",company:"PensionBee",flag:"🇬🇧",loc:"Londra",cat:"Fintech",metric:"IPO a Londra, female CEO",
+   hook:"Prese il settore pensionistico — il più noioso del fintech — e lo rese consumer-friendly. Poi fece IPO come female CEO. Raro.",
+   story:"Come si rende exciting il settore più noioso del fintech",tags:["pension","fintech","female","IPO","consumer"]},
+  {ch:"eu",name:"Nick D'Aloisio",company:"Summly → Yahoo",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Venduto a Yahoo a 17 anni",
+   hook:"A 17 anni vendette un'app di news summary a Yahoo per ~$30M. Cosa successe dopo è la storia che nessuno racconta — e probabilmente la più interessante.",
+   story:"Il 17enne che vendette a Yahoo — e dopo?",tags:["teenager","Yahoo","exit","AI","London"]},
+  {ch:"eu",name:"Herman Narula",company:"Improbable",flag:"🇬🇧",loc:"Londra",cat:"Deep Tech",metric:"$500M+, pivot a defence",
+   hook:"Fondò Improbable per il gaming, poi pivotò duramente verso il defence tech. Uno dei pivot più radicali nella storia del tech britannico.",
+   story:"Dal metaverso alla difesa nazionale",tags:["gaming","metaverse","defence","pivot","UK"]},
+  {ch:"eu",name:"Hiroki Takeuchi",company:"GoCardless",flag:"🇬🇧",loc:"Londra",cat:"Fintech",metric:"$530M+, 30+ paesi",
+   hook:"Costruì la rete di pagamenti bancari diretti operativa in 30+ paesi. Invisibile ai consumatori, critica per le aziende.",
+   story:"L'infrastruttura di pagamento che le banche usano",tags:["fintech","payments","B2B","banking","infrastructure"]},
+  {ch:"eu",name:"Brent Hoberman",company:"Founders Forum / Lastminute",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"30 anni di tech europeo",
+   hook:"Co-fondò Lastminute.com, poi Founders Forum e Founders Factory. Tre decenni di tech europeo — nessun'altra persona ha più contesto sull'ecosistema.",
+   story:"30 anni di tech europeo in un'unica conversazione",tags:["serial","ecosystem","Lastminute","VC","Europe"]},
+  {ch:"eu",name:"Alex Chesterman",company:"Zoopla → Cazoo",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Multiple unicorni in serie",
+   hook:"Costruì Zoopla (immobiliare) e Cazoo (auto) — due unicorni consumer in settori diversi. Il caso di studio perfetto del serial marketplace builder.",
+   story:"Due unicorni, due mercati, un solo fondatore",tags:["serial","marketplace","Zoopla","Cazoo","consumer"]},
+  {ch:"eu",name:"Eileen Burbidge",company:"Passion Capital",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"HM Treasury tech envoy",
+   hook:"Americana trasferita a Londra, VC pioneera, consigliera del Tesoro UK sull'AI. Il punto di intersezione tra capitale, governo e tech europeo.",
+   story:"Dove VC, governo e tech si incontrano",tags:["female","VC","government","HM-Treasury","AI-policy"]},
+  {ch:"eu",name:"Martha Lane Fox",company:"Lastminute.com / Digital Champion",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Pioneer e Digital Champion UK",
+   hook:"Co-fondò Lastminute.com, poi divenne Digital Champion del governo UK. Una delle figure più importanti della nascita di internet in Europa.",
+   story:"La pioniera di internet che diventò voce del governo",tags:["pioneer","digital-inclusion","female","Lastminute","policy"]},
+  {ch:"eu",name:"Will Shu",company:"Deliveroo",flag:"🇬🇧",loc:"Londra",cat:"B2B / SaaS",metric:"IPO Londra — momento difficile",
+   hook:"Americano che si trasferì a Londra, frustrato dal cibo delivery, costruì Deliveroo. IPO'd nel giorno peggiore per il tech in anni — una storia di resilienza pubblica.",
+   story:"L'IPO più difficile di Londra — e come sopravvivere",tags:["food-delivery","UK","IPO","gig-economy","American-founder"]},
+  {ch:"eu",name:"Dylan Collins",company:"SuperAwesome → Epic Games",flag:"🇮🇪",loc:"Dublino",cat:"B2B / SaaS",metric:"Venduto a Epic Games (Fortnite)",
+   hook:"Costruì SuperAwesome — infrastruttura pubblicitaria sicura per bambini — e la vendette a Epic Games. Il campione dei diritti digitali dei minori.",
+   story:"Proteggere i bambini nell'era digitale",tags:["kids","safety","privacy","Epic","Ireland"]},
+  {ch:"eu",name:"Oliver Cookson",company:"Myprotein",flag:"🇬🇧",loc:"Manchester",cat:"Consumer Brand",metric:"Exit £1B+, bootstrap completo",
+   hook:"Costruì Myprotein — il più grande brand di nutrizione sportiva al mondo — da Manchester, completamente bootstrappato, poi venduto per oltre £1B.",
+   story:"Il brand da miliardi nato senza un penny di VC",tags:["sports","nutrition","bootstrap","Manchester","DTC"]},
+  {ch:"eu",name:"James Allgrove",company:"Curve",flag:"🇬🇧",loc:"Londra",cat:"Fintech",metric:"Mega-card del futuro",
+   hook:"Costruisce Curve — la carta che unisce tutte le tue carte in una — risolvendo il problema del portafoglio pieno che tutti hanno.",
+   story:"Una carta per governarle tutte",tags:["fintech","card","consumer","wallet","UK"]},
+  {ch:"eu",name:"Ben Medlock + Jon Reynolds",company:"SwiftKey → Microsoft",flag:"🇬🇧",loc:"Cambridge",cat:"AI",metric:"Exit ~$250M a Microsoft",
+   hook:"Costruirono SwiftKey — la tastiera AI per mobile — da Cambridge e la vendettero a Microsoft. Un'AI company prima che AI fosse mainstream.",
+   story:"L'AI che scriveva per te — prima che AI fosse cool",tags:["AI","keyboard","mobile","Cambridge","Microsoft"]},
+  {ch:"eu",name:"Alex Depledge",company:"Hassle → Resi",flag:"🇬🇧",loc:"Londra",cat:"B2B / SaaS",metric:"Serial founder female — 2 aziende",
+   hook:"Costruì e vendette Hassle (cleaning marketplace), poi fondò Resi (architettura su piattaforma). Due aziende, due verticals, una mente.",
+   story:"Due startup, due vertici, una fondatrice",tags:["female","marketplace","serial","home","architecture"]},
+  {ch:"eu",name:"Juliet Davenport",company:"Good Energy",flag:"🇬🇧",loc:"Bristol",cat:"Climate",metric:"IPO — 25 anni prima del trend",
+   hook:"Fondò Good Energy — la prima utility 100% rinnovabile del UK — nel 1999. 25 anni in anticipo sul trend climatico.",
+   story:"Essere giusti sul clima con 25 anni di anticipo",tags:["climate","energy","pioneer","female","IPO"]},
+  {ch:"eu",name:"Paddy Cosgrave",company:"Web Summit",flag:"🇮🇪",loc:"Lisbona",cat:"Media / Community",metric:"Più grande tech conference al mondo",
+   hook:"Costruì Web Summit fino a farlo diventare la più grande conferenza tech al mondo — poi generò headline globali per posizioni politiche. La piattaforma e la responsabilità.",
+   story:"Possedere il più grande palco tech del mondo",tags:["events","ecosystem","Ireland","Lisbon","controversy"]},
+  {ch:"eu",name:"Stephen Kelly",company:"Sage → serial",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Ex CEO Sage, top advisor",
+   hook:"Ex CEO di Sage — il gigante del software enterprise UK — ora advisor e board member di decine di aziende tech europee.",
+   story:"Cosa impara chi guida un'azienda software da 40 anni",tags:["enterprise","software","UK","CEO","transformation"]},
+  {ch:"eu",name:"Peter Bauer",company:"Mimecast",flag:"🇿🇦",loc:"Londra",cat:"B2B / SaaS",metric:"IPO Nasdaq, cybersecurity email",
+   hook:"Costruì Mimecast — la difesa email per le aziende — e fece IPO al Nasdaq. L'email è ancora il vettore di attacco più usato al mondo.",
+   story:"Perché la tua email è ancora l'arma preferita degli hacker",tags:["cybersecurity","email","B2B","IPO","South-African"]},
+  {ch:"eu",name:"Pip Jamieson",company:"The Dots",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"LinkedIn for creatives",
+   hook:"Costruisce The Dots — il LinkedIn per i creativi — perché un portfolio conta più di un CV nella creative economy.",
+   story:"LinkedIn non capisce i creativi — lei sì",tags:["female","creative-economy","network","marketplace","jobs"]},
+  {ch:"eu",name:"Paul Forster",company:"Indeed",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Co-fondò il più grande job site al mondo",
+   hook:"Co-fondò Indeed — il più grande aggregatore di lavoro al mondo — dal UK. Pochi sanno che Indeed è stata co-fondata da un britannico.",
+   story:"La storia british che nessuno sa: Indeed era UK",tags:["jobs","recruitment","Indeed","UK","exit"]},
+  {ch:"eu",name:"Harpreet Rai",company:"Oura Ring",flag:"🇬🇧",loc:"Londra",cat:"Consumer Brand",metric:"Usato da NFL, NBA, leader mondiali",
+   hook:"Ex CEO di Oura Ring — il tracker salute usato da NFL, NBA, presidenti e atleti di élite globale. Il hardware più esclusivo della salute.",
+   story:"Il device che monitorizza i più potenti del mondo",tags:["wearable","health","consumer","hardware","CEO"]},
+  {ch:"eu",name:"Elena Mazhuha",company:"Flyer One Ventures",flag:"🇺🇦",loc:"Londra",cat:"Media / Community",metric:"VC durante la guerra in Ucraina",
+   hook:"Investe in startup ucraine e dell'Europa orientale durante e dopo la guerra. La storia più straordinaria di resilienza nell'ecosistema europeo.",
+   story:"Fare VC mentre il tuo paese è in guerra",tags:["Ukraine","VC","war","resilience","Eastern-Europe"]},
+  {ch:"eu",name:"Stas Matviyenko",company:"MacPaw",flag:"🇺🇦",loc:"Kyiv",cat:"Consumer Brand",metric:"30M utenti — costruito da Kyiv in guerra",
+   hook:"Fondò MacPaw — software Mac con 30M utenti — da Kyiv. Continuò a far funzionare l'azienda durante l'invasione russa.",
+   story:"Costruire tech da Kyiv sotto i missili",tags:["Ukraine","software","Mac","consumer","war"]},
+  {ch:"eu",name:"Roman Kirsch",company:"Lesara → serial",flag:"🇩🇪",loc:"Berlino",cat:"Exits & Legacy",metric:"Failure pubblico e onesto in EU",
+   hook:"Costruì Lesara (fashion ecommerce), fallì spettacolarmente, scrisse pubblicamente del fallimento. Una delle storie di onestà più rare nel tech europeo.",
+   story:"La storia di fallimento più onesta del tech europeo",tags:["failure","ecommerce","Germany","transparency","serial"]},
+  {ch:"eu",name:"Frédéric Mazzella",company:"BlaBlaCar",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"€330M+, 100M utenti",
+   hook:"Costruì BlaBlaCar — il carpooling tra estranei — prima ancora che la sharing economy avesse un nome. 100 milioni di utenti, 22 paesi.",
+   story:"Il carpooling prima che la sharing economy avesse un nome",tags:["ridesharing","marketplace","France","sharing-economy","scale"]},
+  {ch:"eu",name:"Arthur Mensch",company:"Mistral AI",flag:"🇫🇷",loc:"Parigi",cat:"AI",metric:"€14B in 2 anni",
+   hook:"Lasciò DeepMind, fondò Mistral nell'aprile 2023, raccolse €105M di seed prima ancora di rilasciare un prodotto. La scommessa più audace d'Europa sull'AI sovereignty.",
+   story:"L'Europa sfida OpenAI — e fa sul serio",tags:["AI","LLM","sovereignty","France","DeepMind"]},
+  {ch:"eu",name:"Clément Delangue",company:"Hugging Face",flag:"🇫🇷",loc:"Parigi → SF",cat:"AI",metric:"$4.5B — GitHub dell'AI",
+   hook:"Costruì Hugging Face — la piattaforma dove ogni team AI del mondo condivide i propri modelli. Il GitHub dell'AI è francese.",
+   story:"Il GitHub dell'AI è stato costruito da un francese",tags:["AI","open-source","community","models","hub"]},
+  {ch:"eu",name:"Stanislas Niox-Chateau",company:"Doctolib",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"€600M+, €6.4B valuation",
+   hook:"Costruì Doctolib — la piattaforma di prenotazione medica usata da medici francesi e tedeschi — diventando critica durante il COVID per la gestione delle vaccinazioni.",
+   story:"Convincere i medici ad adottare la tecnologia",tags:["healthtech","doctors","booking","France","pandemic"]},
+  {ch:"eu",name:"Alexandre Prot",company:"Qonto",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"€622M+, €5B unicorno",
+   hook:"Costruì Qonto — la banca per le PMI europee — espandendosi in Francia, Germania, Italia, Spagna. Il banking B2B finalmente fatto bene.",
+   story:"Il banking B2B che le PMI europee aspettavano",tags:["fintech","SMB","banking","B2B","Europe"]},
+  {ch:"eu",name:"Xavier Niel",company:"Iliad / Station F",flag:"🇫🇷",loc:"Parigi",cat:"Exits & Legacy",metric:"€10B+ personal, Station F",
+   hook:"Costruì la 4ª rete mobile francese per abbattere i prezzi. Poi costruì Station F — il più grande campus startup al mondo. Il re dell'ecosistema tech francese.",
+   story:"Il re del tech francese che sfida tutti",tags:["telecom","ecosystem","Station-F","France","billionaire"]},
+  {ch:"eu",name:"Roxanne Varza",company:"Station F",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"Più grande campus startup del mondo",
+   hook:"Dirige Station F — 1000 startup, 30+ programmi — la donna che ha trasformato Parigi in una delle capitali tech mondiali.",
+   story:"La donna che ha attivato Parigi come città startup",tags:["female","Station-F","Paris","ecosystem","campus"]},
+  {ch:"eu",name:"Jean-Baptiste Rudelle",company:"Criteo",flag:"🇫🇷",loc:"Parigi",cat:"Exits & Legacy",metric:"IPO Nasdaq, AdTech leader",
+   hook:"Costruì Criteo — il retargeting pubblicitario che ha ridefinito il digital advertising — e fece IPO al Nasdaq. Un'azienda francese ai vertici del mercato pubblicitario globale.",
+   story:"L'AdTech francese che domina il Nasdaq",tags:["AdTech","retargeting","IPO","France","advertising"]},
+  {ch:"eu",name:"Sébastien Fabre",company:"Vestiaire Collective",flag:"🇫🇷",loc:"Parigi",cat:"Consumer Brand",metric:"€275M+, €1B+ unicorno",
+   hook:"Costruì la piattaforma leader della rivendita luxury — moda di seconda mano per pezzi di lusso. Circolarità e lusso non si escludono.",
+   story:"Rendere il lusso circolare — e redditizio",tags:["luxury","resale","fashion","France","marketplace"]},
+  {ch:"eu",name:"Nicolas Dessaigne",company:"Algolia",flag:"🇫🇷",loc:"Parigi → SF",cat:"B2B / SaaS",metric:"$334M+, unicorno",
+   hook:"Costruì Algolia — l'API di ricerca che alimenta le search experience di migliaia di app — da Parigi scalando verso San Francisco.",
+   story:"L'API di ricerca che nessuno vede ma tutti usano",tags:["search","API","developer-tools","France","B2B"]},
+  {ch:"eu",name:"Céline Lazorthes",company:"Leetchi / Mangopay",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"Due exit — pioniera del fintech FR",
+   hook:"Costruì Leetchi e Mangopay — due exit di successo — quando essere donna e fare fintech in Francia era praticamente impossibile.",
+   story:"La pioniera del fintech francese",tags:["fintech","female","France","marketplace","exits"]},
+  {ch:"eu",name:"Thibaud Elzière",company:"eFounders / Hexa",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"20+ SaaS companies create",
+   hook:"Fondò eFounders — lo startup studio che ha creato Mailjet, Aircall, Spendesk e 20+ altre SaaS companies. L'azienda che crea aziende.",
+   story:"Lo studio che ha inventato 20 SaaS companies europee",tags:["startup-studio","SaaS","France","Aircall","Spendesk"]},
+  {ch:"eu",name:"Thomas Wolf",company:"Hugging Face",flag:"🇫🇷",loc:"Parigi",cat:"AI",metric:"Chief Science Officer HF",
+   hook:"Chief Science Officer di Hugging Face — il filosofo dell'AI open source. Perché dare via i modelli migliori del mondo gratuitamente?",
+   story:"Perché donare all'AI il più bello che produci",tags:["AI","open-source","philosophy","research","HuggingFace"]},
+  {ch:"eu",name:"Fabrice Grinda",company:"OLX → FJ Labs",flag:"🇫🇷",loc:"New York",cat:"Media / Community",metric:"L'investitore marketplace #1 al mondo",
+   hook:"Costruì OLX (classifieds in 30 paesi), vendette, poi divenne il VC più attivo al mondo nei marketplace. Centinaia di investimenti.",
+   story:"Il marketplace founder diventato il VC dei marketplace",tags:["VC","marketplace","OLX","France","global"]},
+  {ch:"eu",name:"Maëlle Gavet",company:"Techstars",flag:"🇫🇷",loc:"New York",cat:"Media / Community",metric:"CEO Techstars — ecosistema globale",
+   hook:"Ex dirigente di Compass (unicorno real estate) che ora dirige Techstars — il più grande acceleratore di startup al mondo.",
+   story:"Cosa vuol dire dirigere il più grande acceleratore del mondo",tags:["Techstars","female","CEO","global","ecosystem"]},
+  {ch:"eu",name:"Guillaume Lample",company:"Mistral AI",flag:"🇫🇷",loc:"Parigi",cat:"AI",metric:"Co-founder — lato tecnico Mistral",
+   hook:"Lasciò Meta AI per co-fondare Mistral. L'architetto tecnico dell'AI sovereignty europea.",
+   story:"L'architetto tecnico dell'AI europea",tags:["AI","LLM","Meta","research","Mistral"]},
+  {ch:"eu",name:"Mathias Léopoldie",company:"Luko",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"€72M+, insurtech",
+   hook:"Sta reinventando l'assicurazione casa intorno alla trasparenza: se non hai sinistri, prendi i soldi indietro. L'assicurazione eticamente allineata.",
+   story:"L'assicurazione che vuole che tu non abbia sinistri",tags:["insurtech","insurance","France","consumer","trust"]},
+  {ch:"eu",name:"Maxime Ngo",company:"Pennylane",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"€100M+ raccolti",
+   hook:"Costruì la piattaforma contabile per le PMI francesi finalmente bella e funzionale. In un verticale considerato noiosissimo, Pennylane ha fatto design thinking.",
+   story:"Rendere la contabilità bellissima",tags:["accounting","SaaS","SMB","design","France"]},
+  {ch:"eu",name:"Corentin Gérome",company:"Swile",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"€175M+, benefits card",
+   hook:"Sostituisce i buoni pasto cartacei con una smart card per i benefit aziendali. Il futuro dello stipendio è qui.",
+   story:"La card che digitalizza i benefit aziendali francesi",tags:["fintech","HR","benefits","France","card"]},
+  {ch:"eu",name:"Hélène Huby",company:"The Exploration Company",flag:"🇫🇷",loc:"Monaco → Europa",cat:"Space",metric:"€120M+, contratto ESA",
+   hook:"Ex dirigente Airbus che ha lasciato tutto per costruire veicoli cargo riutilizzabili per rifornire la ISS — contro SpaceX.",
+   story:"La donna che vuole rifornire la stazione spaziale",tags:["space","female","ESA","ISS","Airbus"]},
+  {ch:"eu",name:"Mathieu Lécussan",company:"Blablacar → serial",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"BlaBlaCar alumni → next",
+   hook:"Parte del team chiave di BlaBlaCar, ora costruisce il prossimo capitolo. Il BlaBlaCar mafia — cosa si fa dopo un marketplace da 100M utenti?",
+   story:"Cosa costruisci dopo BlaBlaCar?",tags:["BlaBlaCar","serial","marketplace","alumni","France"]},
+  {ch:"eu",name:"Aglaé Vallet",company:"LVMH Luxury Ventures",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"Fondo CVC del più grande luxury group",
+   hook:"Dirige il fondo di investimento e innovazione di LVMH — la porta di accesso del più grande gruppo luxury al mondo per le startup.",
+   story:"Cosa cerca LVMH nelle startup",tags:["LVMH","luxury","CVC","France","consumer"]},
+  {ch:"eu",name:"Thomas Rebaud",company:"Meero",flag:"🇫🇷",loc:"Parigi",cat:"AI",metric:"Scale poi crisi: lezione francese",
+   hook:"Portò Meero — AI per foto business — a scala enorme, poi fu costretto a una ristrutturazione brutale. Una delle storie di crescita eccessiva più oneste del tech francese.",
+   story:"Crescere troppo veloce — e sopravvivere",tags:["AI","photography","France","restructuring","scale"]},
+  {ch:"eu",name:"Nicolas Brusson",company:"BlaBlaCar",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"COO e co-founder — 22 paesi",
+   hook:"Il cervello operativo di BlaBlaCar — la persona che ha costruito le operazioni di un marketplace in 22 paesi. Spesso nell'ombra di Mazzella.",
+   story:"L'operazione di scalare un marketplace in 22 paesi",tags:["BlaBlaCar","operations","marketplace","co-founder","France"]},
+  {ch:"eu",name:"Hanno Renner",company:"Personio",flag:"🇩🇪",loc:"Monaco",cat:"B2B / SaaS",metric:"€724M+, €8.5B — top EU SaaS",
+   hook:"Costruì Personio — HR software per le PMI europee — nel più prezioso unicorno SaaS della Germania.",
+   story:"L'HR software che domina le PMI europee",tags:["HR","B2B","SaaS","Germany","unicorn"]},
+  {ch:"eu",name:"Valentin Stalf",company:"N26",flag:"🇩🇪",loc:"Berlino",cat:"Fintech",metric:"€800M+, licenza bancaria EU",
+   hook:"Ottenne una delle prime licenze bancarie digitali europee e costruì N26 fino a 7 milioni di clienti. La battaglia regolatoria è la storia vera.",
+   story:"Ottenere una licenza bancaria come startup",tags:["neobank","Germany","banking-licence","regulation","fintech"]},
+  {ch:"eu",name:"Daniel Krauss",company:"FlixBus / FlixTrain",flag:"🇩🇪",loc:"Monaco",cat:"B2B / SaaS",metric:"€650M+, 40+ paesi",
+   hook:"Reinventò il trasporto intercity europeo con un modello asset-light: la rete senza possedere un solo veicolo.",
+   story:"La rete di trasporti senza possedere un veicolo",tags:["mobility","bus","transportation","asset-light","Europe"]},
+  {ch:"eu",name:"Robin Rombach",company:"Black Forest Labs",flag:"🇩🇪",loc:"Friburgo",cat:"AI",metric:"FLUX: dentro Meta, Adobe, Canva",
+   hook:"Studente di dottorato che creò Stable Diffusion, poi fondò Black Forest Labs e costruì FLUX — ora il motore di image generation per Meta, Adobe e Canva.",
+   story:"Dallo scantinato di Monaco al cuore di Adobe e Meta",tags:["AI","Stable-Diffusion","FLUX","open-source","Germany"]},
+  {ch:"eu",name:"Jonas Andrulis",company:"Aleph Alpha",flag:"🇩🇪",loc:"Heidelberg",cat:"AI",metric:"€500M+, AI sovrana europea",
+   hook:"Ex ricercatore AI di Apple che costruisce la risposta sovrana europea a GPT — supportata dal governo tedesco.",
+   story:"L'AI europea che non si vende agli americani",tags:["AI","LLM","sovereignty","Germany","government"]},
+  {ch:"eu",name:"Ida Tin",company:"Clue",flag:"🇩🇰",loc:"Berlino",cat:"B2B / SaaS",metric:"Pioneer femtech — pre-categoria",
+   hook:"Costruì Clue — app di tracking mestruale e fertilità — quando 'women's health' non era ancora una categoria VC. Pioniera assoluta.",
+   story:"Costruire femtech prima che femtech esistesse",tags:["femtech","female-health","Denmark","Berlin","pioneer"]},
+  {ch:"eu",name:"Christian Reber",company:"Wunderlist → Pitch",flag:"🇩🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"Exit Microsoft, poi competitor di PPT",
+   hook:"Costruì Wunderlist, vendette a Microsoft, poi costruì Pitch — competitor diretto di PowerPoint. Di nuovo, contro Microsoft.",
+   story:"Venduto a Microsoft — poi costruire il competitor di PowerPoint",tags:["productivity","serial","Wunderlist","Microsoft","Berlin"]},
+  {ch:"eu",name:"Anna Alex",company:"Planetly → Ocean14 Capital",flag:"🇩🇪",loc:"Berlino",cat:"Climate",metric:"Venduta, ora VC climate tech",
+   hook:"Costruì Planetly (carbon accounting), la vendette, ora investe in climate tech oceanico. Il cycle completo: founder → exit → VC nel settore.",
+   story:"Il cycle perfetto: costruisci, vendi, reinvesti nel clima",tags:["female","climate","carbon","VC","ocean"]},
+  {ch:"eu",name:"Verena Pausder",company:"Fox & Sheep",flag:"🇩🇪",loc:"Berlino",cat:"Media / Community",metric:"La voce sull'EdTech per bambini",
+   hook:"Costruì app educative per bambini premiate, diventando la principale voce tedesca sull'educazione digitale per i minori.",
+   story:"Perché le app educative per bambini fanno quasi tutte schifo",tags:["EdTech","children","Germany","female","digital-education"]},
+  {ch:"eu",name:"Florian Gschwandtner",company:"Runtastic → Adidas",flag:"🇦🇹",loc:"Vienna → Berlino",cat:"Exits & Legacy",metric:"€220M exit ad Adidas",
+   hook:"Co-fondò Runtastic — l'app di fitness tracking — e la vendette ad Adidas per €220M. Una delle exit austriache più importanti mai fatte.",
+   story:"La startup austriaca venduta al secondo brand sportivo del mondo",tags:["Austria","fitness","Adidas","exit","consumer"]},
+  {ch:"eu",name:"Robert Lacher",company:"Speedinvest",flag:"🇩🇪",loc:"Vienna → Monaco",cat:"Media / Community",metric:"Uno dei più attivi early VC in EU",
+   hook:"Co-fondò Speedinvest — tra i VC early-stage più attivi in Europa — con focus su CEE, DACH e fintech.",
+   story:"L'early stage VC che copre l'Europa che altri ignorano",tags:["VC","early-stage","CEE","DACH","Austria"]},
+  {ch:"eu",name:"Jan Beckers",company:"HitFox → Awin",flag:"🇩🇪",loc:"Berlino",cat:"Media / Community",metric:"Serial builder — Berlin tech scene",
+   hook:"Serial entrepreneur berlinese che ha costruito HitFox group e contribuito a scalare la rete di affiliazione Awin.",
+   story:"15 anni nella scena tech di Berlino — dall'interno",tags:["Germany","serial","Berlin","gaming","consumer"]},
+  {ch:"eu",name:"Oliver Samwer",company:"Rocket Internet",flag:"🇩🇪",loc:"Berlino",cat:"Exits & Legacy",metric:"La factory di startup più controversa",
+   hook:"Costruì Rocket Internet — la factory di startup che clonò modelli globali in mercati emergenti. Amato e odiato in egual misura.",
+   story:"L'uomo più controverso del tech europeo",tags:["Germany","Rocket-Internet","controversial","global","startup-factory"]},
+  {ch:"eu",name:"Peter Vesterbacka",company:"Rovio — Angry Birds",flag:"🇫🇮",loc:"Helsinki",cat:"Exits & Legacy",metric:"The 'Mighty Eagle' di Angry Birds",
+   hook:"Era il 'Mighty Eagle' di Rovio durante l'esplosione di Angry Birds — uno dei fenomeni gaming più grandi della storia mobile.",
+   story:"Dentro Rovio quando Angry Birds prendeva fuoco",tags:["Finland","gaming","Angry-Birds","mobile","viral"]},
+  {ch:"eu",name:"Jan Goetz",company:"IQM Quantum Computers",flag:"🇫🇮",loc:"Helsinki",cat:"Deep Tech",metric:"$300M+, unicorno quantistico",
+   hook:"Vendette più computer quantistici di qualsiasi altra azienda al mondo. La Finlandia al cuore della quantum revolution.",
+   story:"Qualcuno sta davvero vendendo computer quantistici",tags:["Finland","quantum-computing","hardware","deeptech","unicorn"]},
+  {ch:"eu",name:"Ilkka Paananen",company:"Supercell",flag:"🇫🇮",loc:"Helsinki",cat:"Exits & Legacy",metric:"€4.6B+ partial exit, Clash of Clans",
+   hook:"Costruì Clash of Clans e Clash Royale con un modello aziendale radicalmente senza gerarchia — team autonomi che killano i propri prodotti se non funzionano.",
+   story:"L'azienda di gaming senza capi: il modello Supercell",tags:["Finland","gaming","Clash-of-Clans","culture","autonomy"]},
+  {ch:"eu",name:"Antonia Eneh",company:"Wave Ventures",flag:"🇫🇮",loc:"Helsinki",cat:"Media / Community",metric:"CEO del più grande VC Gen Z europeo",
+   hook:"CEO di Wave Ventures — il più grande fondo VC gestito da Gen Z in Europa. Investe in founder under 30.",
+   story:"I Gen Z che investono nei Gen Z",tags:["female","Finland","Gen-Z","VC","young"]},
+  {ch:"eu",name:"Jaan Tallinn",company:"Skype co-founder → AI safety",flag:"🇪🇪",loc:"Londra",cat:"Exits & Legacy",metric:"Skype + AI safety + filosofia",
+   hook:"Co-fondò Skype, poi diventò uno dei principali finanziatori della ricerca sulla AI safety globale. La domanda esistenziale sull'AI fatta da chi la capisce davvero.",
+   story:"Il co-fondatore di Skype che pensa all'estinzione umana",tags:["Estonia","Skype","AI-safety","existential-risk","philosophy"]},
+  {ch:"eu",name:"Taavet Hinrikus",company:"Wise",flag:"🇪🇪",loc:"Londra",cat:"Fintech",metric:"$11B, London IPO",
+   hook:"Fu employee #1 di Skype. Costruì Wise come vendetta personale contro le commissioni bancarie. IPO a Londra. Origin story autentica.",
+   story:"Employee #1 di Skype → miliardario dei pagamenti",tags:["Estonia","Skype","Wise","fintech","IPO"]},
+  {ch:"eu",name:"Markus Villig",company:"Bolt",flag:"🇪🇪",loc:"Tallinn",cat:"Exits & Legacy",metric:"€9B — 45 paesi a 19 anni",
+   hook:"Fondò Bolt a 19 anni con $5.000 dei genitori. Oggi 150M utenti in 45 paesi. Il più giovane miliardario tech europeo.",
+   story:"$5.000 e 19 anni: sfidare Uber in 45 paesi",tags:["Estonia","ride-hailing","Uber","young","Africa"]},
+  {ch:"eu",name:"Kaidi Ruusalepp",company:"Funderbeam",flag:"🇪🇪",loc:"Tallinn",cat:"Fintech",metric:"Il Bloomberg delle azioni private",
+   hook:"Costruisce Funderbeam — marketplace per le azioni di aziende private — il Bloomberg dell'equity non quotato.",
+   story:"Il mercato azionario per le startup",tags:["Estonia","fintech","equity","private-markets","female"]},
+  {ch:"eu",name:"Sten Tamkivi",company:"Skype → Teleport",flag:"🇪🇪",loc:"Tallinn → SF",cat:"Media / Community",metric:"Ex COO Skype, ora investor",
+   hook:"Ex COO di Skype che si trasferì in Silicon Valley, fondò Teleport (dati su dove vivere nel mondo), ora investe da Plural.",
+   story:"Cosa Skype ci ha insegnato sul lavoro remoto — nel 2005",tags:["Estonia","Skype","remote-work","Silicon-Valley","investor"]},
+  {ch:"eu",name:"Daniel Ek",company:"Spotify",flag:"🇸🇪",loc:"Stoccolma",cat:"Exits & Legacy",metric:"$120B+ market cap",
+   hook:"Scaricava musica piratata come tutti, poi decise di battere la pirateria costruendo qualcosa di meglio. Ricostruì l'industria musicale globale in meno di un decennio.",
+   story:"L'uomo che ha salvato la musica",tags:["music","streaming","piracy","Sweden","platform"]},
+  {ch:"eu",name:"Sebastian Siemiatkowski",company:"Klarna",flag:"🇸🇪",loc:"Stoccolma",cat:"Fintech",metric:"IPO 2024, $14B+",
+   hook:"Da Burger King e aiuti sociali a $14B. Inventò il BNPL. Subì un crollo di valutazione brutale. Rimbalzò. IPO. La storia di resilienza definitiva.",
+   story:"Da Burger King al più grande IPO fintech europeo",tags:["BNPL","fintech","IPO","Sweden","resilience"]},
+  {ch:"eu",name:"Anton Osika",company:"Lovable",flag:"🇸🇪",loc:"Stoccolma",cat:"AI",metric:"$100M ARR in 8 mesi — record",
+   hook:"$100M ARR in 8 mesi con 45 dipendenti. Più veloce di OpenAI. Il record assoluto di crescita nella storia del software.",
+   story:"La crescita più veloce nella storia del software",tags:["AI","no-code","Sweden","record","development"]},
+  {ch:"eu",name:"Martin Lorentzon",company:"Spotify co-founder",flag:"🇸🇪",loc:"Stoccolma",cat:"Exits & Legacy",metric:"Co-fondatore spesso dimenticato",
+   hook:"Co-fondò Spotify dopo aver costruito Tradedoubler — la prima ad network europea. Il co-fondatore che la stampa ignora quasi sempre.",
+   story:"Il co-fondatore di Spotify che nessuno intervista",tags:["Spotify","Sweden","co-founder","Tradedoubler","music"]},
+  {ch:"eu",name:"Victor Jacobsson",company:"Klarna co-founder → Anyfin",flag:"🇸🇪",loc:"Stoccolma",cat:"Fintech",metric:"Klarna alumni — ora rifinanzia i debiti",
+   hook:"Co-fondò Klarna, poi lasciò per costruire Anyfin — che rifinanzia i debiti dei consumatori a tassi più bassi usando AI.",
+   story:"Dal co-fondatore di Klarna: risolvere la trappola del debito",tags:["Klarna","fintech","Sweden","consumer-lending","serial"]},
+  {ch:"eu",name:"Oscar Höglund",company:"Epidemic Sound",flag:"🇸🇪",loc:"Stoccolma",cat:"B2B / SaaS",metric:"€500M+, $1.4B — musica per creator",
+   hook:"Risolse il problema delle licenze musicali per i creator digitali. 50.000 tracce, zero problemi di copyright.",
+   story:"Il copyright musicale risolto per 40 milioni di creator",tags:["music","licensing","creator-economy","B2B","Stockholm"]},
+  {ch:"eu",name:"Hjalmar Nilsonne",company:"Neko Health",flag:"🇸🇪",loc:"Stoccolma",cat:"Deep Tech",metric:"$1.8B con Daniel Ek",
+   hook:"Co-fondò Neko Health con Daniel Ek: full-body scan per la prevenzione, accessibili a tutti. Serie B da $260M nel 2025.",
+   story:"Prevenire le malattie prima che inizino",tags:["healthtech","prevention","Spotify","Sweden","scanning"]},
+  {ch:"eu",name:"Sophia Bendz",company:"Atomico",flag:"🇸🇪",loc:"Stoccolma → Londra",cat:"Media / Community",metric:"Ex Spotify CMO → VC",
+   hook:"Ex Global CMO di Spotify diventata partner di Atomico. Investe in consumer e mental health — la prospettiva del marketing all'interno del VC.",
+   story:"Da Spotify CMO a investitrice — cosa cambia il marketing nel VC",tags:["Spotify","Atomico","VC","female","consumer"]},
+  {ch:"eu",name:"Andreas Ehn",company:"Spotify ex-CTO",flag:"🇸🇪",loc:"Stoccolma",cat:"Deep Tech",metric:"Primo CTO di Spotify",
+   hook:"Costruì l'infrastruttura tecnica di Spotify dall'inizio — il sistema che ha retto decine di milioni di streaming simultanei fin dal 2006.",
+   story:"Costruire la tech di Spotify nel 2006 — da zero",tags:["Spotify","CTO","infrastructure","Sweden","music"]},
+  {ch:"eu",name:"Niklas Adalberth",company:"Klarna co-founder → Norrsken",flag:"🇸🇪",loc:"Stoccolma",cat:"Media / Community",metric:"Co-fondatore Klarna → impact investing",
+   hook:"Co-fondò Klarna, poi lasciò per fondare Norrsken Foundation — il più grande impact fund europeo. Una delle storie di purpose più autentiche del tech europeo.",
+   story:"Lasciare Klarna per salvare il mondo",tags:["Klarna","Sweden","impact","foundation","purpose"]},
+  {ch:"eu",name:"Mikael Damberg",company:"Epidemic adjacent / Policy",flag:"🇸🇪",loc:"Stoccolma",cat:"Media / Community",metric:"Politico tech-friendly svedese",
+   hook:"Ex Ministro svedese delle Infrastrutture con profondo interesse nel tech. Il policy-maker che capisce davvero le startup.",
+   story:"Il politico svedese che capisce le startup",tags:["Sweden","policy","government","infrastructure","tech"]},
+  {ch:"eu",name:"Tomas Brabe",company:"Soundtrack Your Brand",flag:"🇸🇪",loc:"Stoccolma",cat:"B2B / SaaS",metric:"Spotify per la musica in negozio",
+   hook:"Costruì Soundtrack Your Brand — la versione B2B di Spotify per i negozi e i locali. La musica come servizio per le aziende.",
+   story:"La musica di sottofondo è un'industria multimiliardaria",tags:["Sweden","B2B","music","Spotify-adjacent","licensing"]},
+  {ch:"eu",name:"Carl Waldekranz",company:"Tictail → Shopify",flag:"🇸🇪",loc:"Stoccolma → SF",cat:"Exits & Legacy",metric:"E-commerce per indie brand — Shopify acquisition",
+   hook:"Costruì Tictail — bellissima piattaforma ecommerce per brand indipendenti — e Shopify la acquistò per chiuderla. La storia dell'acquisizione che uccide un prodotto.",
+   story:"Quando Shopify compra per chiudere — cosa impari",tags:["ecommerce","Sweden","Shopify","indie","creator"]},
+  {ch:"eu",name:"Pieter Levels",company:"Nomad List + Remote OK",flag:"🇳🇱",loc:"Nomade",cat:"B2B / SaaS",metric:"$4M+ ARR da solo",
+   hook:"Genera $4M+ annui senza dipendenti, senza VC, senza ufficio. Il manifesto vivente dell'indie hacker movement.",
+   story:"Un laptop, zero dipendenti, milioni di dollari",tags:["indie-hacker","nomad","bootstrap","anti-VC","Netherlands"]},
+  {ch:"eu",name:"Boyan Slat",company:"The Ocean Cleanup",flag:"🇳🇱",loc:"Delft",cat:"Climate",metric:"$100M+, milioni kg di plastica raccolti",
+   hook:"Iniziò The Ocean Cleanup a 18 anni — sistemi galleggianti per raccogliere plastica dall'oceano. Oggi funziona davvero.",
+   story:"18 anni: pulire l'oceano come missione di vita",tags:["climate","ocean","youth","Netherlands","mission"]},
+  {ch:"eu",name:"Ali Niknam",company:"Bunq",flag:"🇳🇱",loc:"Amsterdam",cat:"Fintech",metric:"Neobank auto-finanziata — contrarian",
+   hook:"Si autofinanziò la banca e definì pubblicamente le banche tradizionali ladri. Il neobanker più contrarian d'Europa.",
+   story:"L'uomo che si è autofinanziato una banca",tags:["neobank","Netherlands","self-funded","contrarian","banking"]},
+  {ch:"eu",name:"Koen Bok",company:"Framer",flag:"🇳🇱",loc:"Amsterdam",cat:"B2B / SaaS",metric:"Venduto a Facebook, poi competitor Figma",
+   hook:"Vendette il suo studio di design a Facebook nel 2011, poi tornò per costruire Framer — un diretto competitor di Figma con AI nativi.",
+   story:"Venduto a Facebook — poi costruire contro Figma",tags:["design","Netherlands","Figma","Facebook","second-act"]},
+  {ch:"eu",name:"Eiso Kant",company:"Poolside AI",flag:"🇳🇱",loc:"San Francisco",cat:"AI",metric:"$500M+, AI-native coding",
+   hook:"Olandese che aiutò a costruire GitHub Copilot, poi fondò Poolside AI per la prossima generazione di coding AI.",
+   story:"Dopo GitHub Copilot: il futuro del coding",tags:["AI","coding","Netherlands","GitHub","software"]},
+  {ch:"eu",name:"Erik Huggers",company:"Vevo → Intel Media → NPO",flag:"🇳🇱",loc:"Amsterdam → Londra",cat:"Media / Community",metric:"Dirigente media tech tra US e EU",
+   hook:"Diresse Vevo, guidò la divisione media di Intel, poi trasformò la radiotelevisione pubblica olandese per l'era streaming.",
+   story:"Trasformare una TV pubblica nel 2025",tags:["Netherlands","media","digital-transformation","streaming","public-broadcasting"]},
+  {ch:"eu",name:"Oscar Pierre",company:"Glovo",flag:"🇪🇸",loc:"Barcellona",cat:"B2B / SaaS",metric:"€1.3B+, 25+ paesi",
+   hook:"Costruì Glovo — la piattaforma di delivery quick commerce — da Barcellona in 25 paesi tra Europa, Africa e America Latina.",
+   story:"Barcellona all'origine del quick commerce europeo",tags:["Spain","delivery","marketplace","quick-commerce","Latin-America"]},
+  {ch:"eu",name:"Enric Asuncion",company:"Wallbox",flag:"🇪🇸",loc:"Barcellona",cat:"Climate",metric:"€427M+, IPO NYSE",
+   hook:"Costruì Wallbox — charger EV per casa e business — da Barcellona. IPO'd al NYSE. La Spagna come hub europeo per il charging.",
+   story:"La Spagna all'avanguardia nel charging elettrico",tags:["EV","charging","Spain","climate","IPO"]},
+  {ch:"eu",name:"Juan de Antonio",company:"Cabify",flag:"🇪🇸",loc:"Madrid",cat:"B2B / SaaS",metric:"$475M+, Latam dominant",
+   hook:"Costruì Cabify — il ride-hailing con valori etici — vincendo l'America Latina non giocando sporco come Uber.",
+   story:"Battere Uber in America Latina con una value proposition diversa",tags:["mobility","ride-hailing","Spain","Latin-America","ethics"]},
+  {ch:"eu",name:"Pau Garcia-Milà",company:"Serial founder — speaker",flag:"🇪🇸",loc:"Barcellona",cat:"Media / Community",metric:"Prima startup a 15 anni",
+   hook:"Fondò la sua prima startup a 15 anni. Ora serial entrepreneur e speaker tra i più noti del tech spagnolo. La prospettiva del giovane founder che non si è fermato.",
+   story:"Cosa insegna un 15enne ai fondatori adulti",tags:["Spain","young-founder","serial","speaker","innovation"]},
+  {ch:"eu",name:"Miquel Martí",company:"Urban Campus",flag:"🇪🇸",loc:"Barcellona",cat:"B2B / SaaS",metric:"Co-living per professionisti EU",
+   hook:"Costruisce i co-living di nuova generazione per professionisti nelle città europee — risposta alla crisi abitativa urbana.",
+   story:"Il co-living come risposta alla crisi degli affitti europei",tags:["proptech","co-living","Spain","real-estate","community"]},
+  {ch:"eu",name:"Laura González-Estéfani",company:"TheVentureCity",flag:"🇪🇸",loc:"Miami → SF",cat:"Media / Community",metric:"VC per founder non-rappresentati",
+   hook:"Ex Facebook/Twitter executive che fondò TheVentureCity per investire in founder underrepresented globalmente.",
+   story:"Il VC per i founder che gli altri ignorano",tags:["Spain","female","VC","underrepresented","Latin-America"]},
+  {ch:"eu",name:"Sacha Michaud",company:"Glovo co-founder",flag:"🇪🇸",loc:"Barcellona",cat:"B2B / SaaS",metric:"COO e co-founder — ops 25 paesi",
+   hook:"Il co-fondatore di Glovo che ha costruito le operazioni di delivery in 25 paesi simultaneamente.",
+   story:"Come si scalano le operazioni di delivery in 25 paesi",tags:["Spain","Glovo","operations","co-founder","international"]},
+  {ch:"eu",name:"Iñaki Berenguer",company:"various — serial EU/US",flag:"🇪🇸",loc:"New York → Madrid",cat:"Media / Community",metric:"Multi-exit, bridge EU-US",
+   hook:"Serial entrepreneur spagnolo con multiple exit tra Europa e USA. Una delle voci più autorevoli sull'ecosistema transatlantico.",
+   story:"Costruire startup tra Europa e Silicon Valley",tags:["Spain","serial","exits","EU-US","bridge"]},
+  {ch:"eu",name:"Nacho Travesí",company:"K Fund",flag:"🇪🇸",loc:"Madrid",cat:"Media / Community",metric:"VC — ecosystem builder Spain",
+   hook:"Fondò K Fund — il principale VC early stage spagnolo — e da allora ha costruito l'ecosistema della Spagna startup.",
+   story:"Il VC che sta costruendo l'ecosistema spagnolo",tags:["Spain","VC","early-stage","ecosystem","Madrid"]},
+  {ch:"eu",name:"Piotr Dabkowski",company:"ElevenLabs",flag:"🇵🇱",loc:"Londra / New York",cat:"AI",metric:"$3.3B valuation",
+   hook:"Costruì la piattaforma di voci AI più realistica al mondo — iniziando clonando voci di politici. Ora alimenta Netflix e milioni di creator.",
+   story:"Le voci AI più realistiche vengono dalla Polonia",tags:["AI","voice","Poland","ethics","media"]},
+  {ch:"eu",name:"Michał Borkowski",company:"Brainly",flag:"🇵🇱",loc:"Cracovia → New York",cat:"B2B / SaaS",metric:"350M studenti, unicorno polacco",
+   hook:"Costruì Brainly — la piattaforma peer-to-peer di aiuto ai compiti — da Cracovia fino a 350 milioni di studenti globali.",
+   story:"350 milioni di studenti aiutati da una startup di Cracovia",tags:["EdTech","Poland","peer-learning","scale","students"]},
+  {ch:"eu",name:"Stefan Batory",company:"Booksy",flag:"🇵🇱",loc:"Varsavia",cat:"B2B / SaaS",metric:"$122M+, unicorno — beauty booking",
+   hook:"Costruì Booksy — booking per parrucchieri e saloni — da Varsavia fino all'espansione negli USA. La frammentazione del beauty industry risolta.",
+   story:"Il booking per parrucchieri che è diventato un unicorno",tags:["B2B","beauty","booking","Poland","SMB"]},
+  {ch:"eu",name:"Jakub Krzych",company:"Estimote",flag:"🇵🇱",loc:"San Francisco",cat:"Deep Tech",metric:"Hardware IoT dalla Polonia",
+   hook:"Costruì Estimote — beacon hardware per la location intelligence — dalla Polonia fino alle grandi catene retail americane.",
+   story:"Hardware IoT polacco nelle catene retail americane",tags:["hardware","IoT","Poland","Bluetooth","Silicon-Valley"]},
+  {ch:"eu",name:"Pawel Chudzinski",company:"Point Nine Capital",flag:"🇩🇪",loc:"Berlino",cat:"Media / Community",metric:"Top SaaS VC early stage EU",
+   hook:"Partner di Point Nine — tra i migliori early VC SaaS in Europa — con radici polacche e base a Berlino.",
+   story:"Cosa rende fundable una SaaS company in Europa oggi",tags:["VC","Poland","Germany","SaaS","early-stage"]},
+  {ch:"eu",name:"Bogdan Iordache",company:"How to Web",flag:"🇷🇴",loc:"Bucarest",cat:"Media / Community",metric:"Builder dell'ecosistema romeno",
+   hook:"Costruisce l'ecosistema startup romeno una conferenza e un tool alla volta — da un paese che i VC tendono a ignorare.",
+   story:"Costruire un ecosistema tech da un paese che nessuno guarda",tags:["Romania","ecosystem","community","underdog","Eastern-Europe"]},
+  {ch:"eu",name:"Daniel Dines",company:"UiPath",flag:"🇷🇴",loc:"Bucarest → New York",cat:"Exits & Legacy",metric:"IPO $35B — più grande EU tech IPO",
+   hook:"Costruì UiPath — automazione dei processi — da Bucarest. La più grande IPO tech europea della storia.",
+   story:"Il più grande IPO tech europeo — dalla Romania",tags:["Romania","RPA","automation","IPO","enterprise"]},
+  {ch:"eu",name:"Florin Talpeș",company:"Bitdefender",flag:"🇷🇴",loc:"Bucarest",cat:"B2B / SaaS",metric:"Leader mondiale cybersecurity",
+   hook:"Costruì Bitdefender negli anni '90 a Bucarest — oggi tra i leader mondiali nel cybersecurity. 30 anni di costruzione paziente.",
+   story:"30 anni per costruire un leader mondiale del cybersecurity",tags:["Romania","cybersecurity","long-game","bootstrap","B2B"]},
+  {ch:"eu",name:"Morten Lund",company:"Skype investor → serial",flag:"🇩🇰",loc:"Copenaghen",cat:"Exits & Legacy",metric:"Skype angel → bancarotta → ritorno",
+   hook:"Fu il lead angel investor di Skype, guadagnò €100M, poi andò in bancarotta. Poi tornò. Più volte. La storia più estrema di resilienza nell'investing europeo.",
+   story:"Fare €100M con Skype, perdere tutto, e ricominciare",tags:["Denmark","angel","Skype","bankruptcy","comeback"]},
+  {ch:"eu",name:"Tine Thygesen",company:"Everphone / serial",flag:"🇩🇰",loc:"Berlino/Copenaghen",cat:"Media / Community",metric:"Voce founder wellbeing in EU",
+   hook:"Serial entrepreneur danese, ora una delle voci più rispettate d'Europa su leadership e salute mentale dei founder.",
+   story:"La voce che i founder europei aspettavano",tags:["female","Denmark","serial","founder-wellbeing","mental-health"]},
+  {ch:"eu",name:"Mikkel Bülow-Lehnsby",company:"NREP",flag:"🇩🇰",loc:"Copenaghen",cat:"Climate",metric:"€3B+ AUM real estate sostenibile",
+   hook:"Costruisce il principale sviluppatore immobiliare sostenibile europeo — dimostrando che real estate e sostenibilità possono andare d'accordo a scala.",
+   story:"Real estate sostenibile a scala industriale",tags:["proptech","Denmark","sustainable","real-estate","institutional"]},
+  {ch:"eu",name:"Lars Fjeldsoe-Nielsen",company:"Balderton Capital",flag:"🇩🇰",loc:"Londra",cat:"Media / Community",metric:"Ex WhatsApp, Dropbox → Balderton VC",
+   hook:"Ex ingegnere mobile di WhatsApp e Dropbox che divenne partner di Balderton. Ponti tra Silicon Valley e l'investing europeo.",
+   story:"Cosa insegnano WhatsApp e Dropbox al VC europeo",tags:["Denmark","VC","WhatsApp","Dropbox","Balderton"]},
+  {ch:"eu",name:"Jan Mühlfeit",company:"Microsoft Europe → coach",flag:"🇨🇿",loc:"Praga → globale",cat:"Exits & Legacy",metric:"Ex Chairman Microsoft Europe",
+   hook:"Ex Chairman di Microsoft Europa che lasciò per fare coaching di leader ed executive a livello globale. 20 anni di Microsoft distillati in lezioni.",
+   story:"20 anni di Microsoft: cosa ho imparato che le scuole non insegnano",tags:["Microsoft","Czech","leadership","coaching","corporate"]},
+  {ch:"eu",name:"Guillaume Pousaz",company:"Checkout.com",flag:"🇨🇭",loc:"Londra/Dubai",cat:"Fintech",metric:"$40B — zero PR",
+   hook:"Costruì il fintech privato più prezioso d'Europa senza mai rilasciare un comunicato stampa. Esecuzione silenziosa come strategia.",
+   story:"$40 miliardi costruiti senza una sola intervista",tags:["fintech","Switzerland","payments","B2B","no-PR"]},
+  {ch:"eu",name:"Bertrand Piccard",company:"Solar Impulse",flag:"🇨🇭",loc:"Ginevra",cat:"Climate",metric:"Round the world senza carburante",
+   hook:"Psichiatra svizzero e esploratore che volò intorno al mondo su un aereo solare senza carburante. Poi identificò 1.000 clean tech già profittevoli.",
+   story:"Il volo intorno al mondo senza carburante",tags:["climate","aviation","solar","explorer","Switzerland"]},
+  {ch:"eu",name:"Yoko Spirig",company:"Ledgy",flag:"🇨🇭",loc:"Zurigo",cat:"B2B / SaaS",metric:"Equity management per startup EU",
+   hook:"Co-costruisce Ledgy — la piattaforma di gestione del cap table per le startup europee. Rendere l'equity management umano.",
+   story:"Il cap table delle startup europee finalmente funziona",tags:["Switzerland","female","equity","B2B","cap-table"]},
+  {ch:"eu",name:"Patrick Collison",company:"Stripe",flag:"🇮🇪",loc:"San Francisco",cat:"Exits & Legacy",metric:"$70B — internet payments",
+   hook:"Fratelli irlandesi che hanno ricostruito l'infrastruttura di pagamento di internet. Patrick è noto per essere uno dei lettori più ampi della Silicon Valley.",
+   story:"Gli irlandesi che hanno costruito l'infrastruttura di internet",tags:["Ireland","payments","infrastructure","scale","philosophy"]},
+  {ch:"eu",name:"Oisín Hanrahan",company:"Handy → IAC",flag:"🇮🇪",loc:"New York",cat:"Exits & Legacy",metric:"Irish founder — US marketplace exit",
+   hook:"Fondatore irlandese che costruì Handy — home services on-demand — e la vendette a IAC. Il playbook del marketplace per i servizi domestici.",
+   story:"Il marketplace dei servizi domestici venduto a IAC",tags:["Ireland","marketplace","home-services","US","exit"]},
+  {ch:"eu",name:"Brian Caulfield",company:"Draper Esprit → Episode1",flag:"🇮🇪",loc:"Dublino",cat:"Media / Community",metric:"Uno dei principali VC irlandesi",
+   hook:"Uno dei principali investor tech irlandesi — ha sostenuto decine di startup irlandesi e europee per oltre un decennio.",
+   story:"Perché l'Irlanda produce più tech pro capite di quasi tutti",tags:["Ireland","VC","ecosystem","investing","community"]},
+  {ch:"eu",name:"Boyan Slat",company:"The Ocean Cleanup",flag:"🇳🇱",loc:"Delft",cat:"Climate",metric:"€100M+, sistemi oceanici operativi",
+   hook:"Iniziò The Ocean Cleanup a 18 anni con un sistema galleggiante per raccogliere plastica. Oggi funziona davvero su scala industriale.",
+   story:"18 anni e una missione: pulire l'oceano",tags:["climate","ocean","youth","Netherlands","engineering"]},
+  {ch:"eu",name:"Magnus Carlsen",company:"Play Magnus → Chess.com",flag:"🇳🇴",loc:"Oslo",cat:"Exits & Legacy",metric:"Il migliore di sempre — anche in business",
+   hook:"Il più grande giocatore di scacchi della storia è anche un imprenditore: fondò Play Magnus, vendette a Chess.com, trasformò gli scacchi in sport mainstream.",
+   story:"Il campione che ha capito il business meglio dei business people",tags:["chess","Norway","sports","AI","brand"]},
+  {ch:"eu",name:"Asgeir Arsaelsson",company:"Controlant",flag:"🇮🇸",loc:"Reykjavik",cat:"Deep Tech",metric:"Catene del freddo per vaccini globali",
+   hook:"Costruì Controlant dall'Islanda — IoT per il tracking delle catene del freddo farmaceutiche. Eroe silenzioso della logistica dei vaccini COVID.",
+   story:"L'islandese che ha tenuto i vaccini al freddo",tags:["Iceland","IoT","pharma","cold-chain","vaccines"]},
+  {ch:"eu",name:"Ricardo Marvão",company:"Beta-i",flag:"🇵🇹",loc:"Lisbona",cat:"Media / Community",metric:"Ha trasformato Lisbona in hub tech",
+   hook:"Co-costruì l'ecosistema startup di Lisbona — portando Web Summit, attirando fondatori, creando comunità. Come si trasforma una città in hub tech.",
+   story:"Come si trasforma una capitale in hub tech europeo",tags:["Portugal","Lisbon","ecosystem","Web-Summit","community"]},
+  {ch:"eu",name:"João Lemos Diogo",company:"Unbabel",flag:"🇵🇹",loc:"Lisbona",cat:"AI",metric:"€91M+ — abbattere la barriera linguistica",
+   hook:"Costruì Unbabel — traduzione AI-umana per il customer service — eliminando la barriera linguistica per le aziende globali.",
+   story:"Eliminare la barriera linguistica nel customer service",tags:["Portugal","AI","translation","B2B","language"]},
+  {ch:"eu",name:"Florian Pestoni",company:"InOrbit",flag:"🇨🇭",loc:"Zurigo",cat:"Deep Tech",metric:"Cloud robotics operations",
+   hook:"Costruisce la piattaforma di operazioni cloud per i robot industriali — chi gestisce i robot quando i robot gestiscono i magazzini?",
+   story:"Chi controlla i robot che controllano i magazzini",tags:["Switzerland","robotics","operations","deeptech","cloud"]},
+  {ch:"eu",name:"Linda Šejdová",company:"Snuggs",flag:"🇨🇿",loc:"Berlino",cat:"Consumer Brand",metric:"#1 period underwear in Europa",
+   hook:"Co-costruì Snuggs — il brand leader di intimo mestruale in Europa — da Berlino con radici ceche. Il femtech consumer che funziona.",
+   story:"Il brand femtech consumer che ha conquistato l'Europa",tags:["female","Czech","Berlin","consumer","period"]},
+  {ch:"eu",name:"Amy Lewin",company:"Sifted",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"Editor del principale media startup EU",
+   hook:"Dirige Sifted — il principale media sulle startup europee (FT-backed). La persona che forma la narrativa del tech europeo ogni giorno.",
+   story:"Chi racconta le storie del tech europeo — e cosa sceglie di ignorare",tags:["media","UK","startup-journalism","FT","Europe"]},
+  {ch:"eu",name:"Roman Kirsch",company:"Lesara",flag:"🇩🇪",loc:"Berlino",cat:"Exits & Legacy",metric:"Il fallimento più onesto del tech EU",
+   hook:"Costruì Lesara (fashion ecommerce), fallì, scrisse pubblicamente del fallimento in dettaglio. Una rarità assoluta di onestà nel tech europeo.",
+   story:"Il failure più documentato e onesto del tech europeo",tags:["Germany","failure","ecommerce","transparency","honesty"]},
+  {ch:"eu",name:"Peter Vesterbacka",company:"Rovio",flag:"🇫🇮",loc:"Helsinki",cat:"Exits & Legacy",metric:"Angry Birds — dentro il fenomeno",
+   hook:"Era il 'Mighty Eagle' — brand evangelist — di Rovio durante l'esplosione globale di Angry Birds. Il più grande fenomeno gaming mobile della storia.",
+   story:"Dentro Angry Birds quando il mondo impazziva",tags:["Finland","gaming","Angry-Birds","mobile","brand"]},
+  {ch:"eu",name:"Trond Riiber Knudsen",company:"TRK Group",flag:"🇳🇴",loc:"Oslo → Copenaghen",cat:"Media / Community",metric:"Voce principale del tech scandinavo",
+   hook:"Uno degli investor e advisor più prolific della Scandinavia — decenni di esperienza nel tech nordico.",
+   story:"L'approccio scandinavo al business tech spiegato dall'interno",tags:["Norway","Scandinavia","investor","ecosystem","Nordic"]},
+  {ch:"eu",name:"Kasper Ulrich",company:"Morningscore",flag:"🇩🇰",loc:"Copenaghen",cat:"B2B / SaaS",metric:"Bootstrap profittevole — SEO tool",
+   hook:"Costruisce Morningscore — SEO software — da Copenaghen completamente bootstrappato e profittevole. La prova che in Scandinavia si può fare senza VC.",
+   story:"SaaS profittevole senza VC in Scandinavia: si può fare",tags:["Denmark","SEO","B2B","bootstrap","profitable"]},
+  {ch:"eu",name:"Cecilia Harvey",company:"Tech Women Today",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"Voce inclusion nel tech europeo",
+   hook:"Costruisce community e riconoscimento per le donne nel tech europeo — affrontando il problema dell'inclusione con un approccio pratico.",
+   story:"L'inclusione nel tech europeo oltre le dichiarazioni",tags:["female","UK","diversity","ecosystem","inclusion"]},
+  {ch:"eu",name:"Sarah Drinkwater",company:"Common Magic",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"Ex Google for Startups → VC",
+   hook:"Guidò Google for Startups UK, ora co-fonda Common Magic — investimento early stage community-first.",
+   story:"Cosa è davvero Google for Startups — dall'interno",tags:["UK","female","Google","community","VC"]},
+  {ch:"eu",name:"Julien Callede",company:"Made.com",flag:"🇫🇷",loc:"Londra",cat:"Exits & Legacy",metric:"Post-mortem onesto — retail EU",
+   hook:"Co-fondò Made.com — arredamento design online — poi navigò il suo difficile declino. Uno dei post-mortem retail più onesti d'Europa.",
+   story:"Perché Made.com è fallita — la storia vera",tags:["France","UK","furniture","ecommerce","failure"]},
+  {ch:"eu",name:"Niklas Adalberth",company:"Norrsken Foundation",flag:"🇸🇪",loc:"Stoccolma",cat:"Climate",metric:"Impact investing — Klarna alumni",
+   hook:"Co-fondò Klarna poi lasciò per fondare Norrsken Foundation — il più grande impact fund europeo. Purpose come scelta di vita radicale.",
+   story:"Lasciare Klarna per investire nell'umanità",tags:["Sweden","Klarna","impact","foundation","purpose"]},
+  {ch:"eu",name:"Jan Hammer",company:"Index Ventures",flag:"🇨🇿",loc:"Londra",cat:"Media / Community",metric:"Partner Index — top EU VC",
+   hook:"Partner di Index Ventures — uno dei VC più importanti d'Europa — con radici ceche. Ha investito in Klarna, Deliveroo, Farfetch.",
+   story:"Il VC che ha visto Klarna da dentro",tags:["Czech","VC","Index-Ventures","Europe","consumer"]},
+  {ch:"eu",name:"Sophia Bendz",company:"Atomico",flag:"🇸🇪",loc:"Londra",cat:"Media / Community",metric:"Ex Spotify CMO → Atomico VC",
+   hook:"Ex CMO globale di Spotify diventata VC partner ad Atomico. Investe con la lente del marketing e del consumer.",
+   story:"Perché il marketing thinking rende migliori investitori",tags:["Spotify","Atomico","female","VC","consumer"]},
+  {ch:"eu",name:"Alexander Graf",company:"Spryker + Kassenzone",flag:"🇩🇪",loc:"Amburgo",cat:"B2B / SaaS",metric:"E-commerce infra + media",
+   hook:"Fondò Spryker (e-commerce enterprise infra) e Kassenzone (principale podcast retail/ecommerce tedesco). Dual role: builder e voice.",
+   story:"L'infrastruttura e-commerce e il podcast che ne parla",tags:["Germany","B2B","ecommerce","infrastructure","media"]},
+
+  // ── BATCH 2 EU ───────────────────────────────────────────────────────────
+  {ch:"eu",name:"Reshma Sohoni",company:"Seedcamp",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"Primo micro-seed fund d'Europa",
+   hook:"Co-fondò Seedcamp nel 2007 — il primo micro-seed fund europeo — quando nessuno in Europa finanziava le startup nella fase iniziale.",
+   story:"Il VC europeo che finanziava startup quando nessuno lo faceva",tags:["UK","VC","female","Seedcamp","early-stage"]},
+  {ch:"eu",name:"Harry Stebbings",company:"20VC",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"Podcast VC più famoso al mondo",
+   hook:"Iniziò il podcast di VC a 19 anni, è diventato uno dei commentatori più influenti e gestisce un fondo da $400M.",
+   story:"19 anni, un podcast VC, $400M di fund",tags:["UK","podcast","VC","media","young"]},
+  {ch:"eu",name:"Ed Cooke",company:"Memrise",flag:"🇬🇧",loc:"Londra",cat:"B2B / SaaS",metric:"App linguistica — Grand Master mnemonico",
+   hook:"Co-fondò Memrise con un Grand Master della memoria mondiale. La scienza della memoria applicata all'EdTech.",
+   story:"Il campione di memoria che ha costruito un app di lingue",tags:["UK","EdTech","languages","AI","memory"]},
+  {ch:"eu",name:"David Buttress",company:"Just Eat",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Ex CEO Just Eat — food delivery pioneer",
+   hook:"Ex CEO di Just Eat — il pioneer del food delivery europeo — che ha visto la categoria nascere e consolidarsi.",
+   story:"Inventare la food delivery in Europa prima di Deliveroo",tags:["UK","food-delivery","pioneer","CEO","marketplace"]},
+  {ch:"eu",name:"Paul Forster",company:"Indeed",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Co-fondò il piu grande job site",
+   hook:"Co-fondò Indeed — il più grande aggregatore di lavoro al mondo — dal UK. Pochi sanno che Indeed è stata co-fondata da un britannico.",
+   story:"La storia british che nessuno sa: Indeed era UK",tags:["UK","jobs","recruitment","Indeed","exit"]},
+  {ch:"eu",name:"Marc Warner",company:"Faculty AI",flag:"🇬🇧",loc:"Londra",cat:"AI",metric:"AI per il governo UK",
+   hook:"Costruisce Faculty — la principale AI consultancy per governi e difesa nel UK — portando l'AI nelle decisioni più critiche dello Stato.",
+   story:"L'AI che aiuta il governo britannico a decidere",tags:["UK","AI","government","defence","consulting"]},
+  {ch:"eu",name:"Martin Macmillan",company:"Pollen VC",flag:"🇬🇧",loc:"Londra",cat:"Fintech",metric:"Revenue-based financing per app",
+   hook:"Costruisce Pollen VC — financing per le app mobile basato sui ricavi — modello di finanziamento alternativo per i developer.",
+   story:"Finanziare le app senza diluire l'equity",tags:["UK","fintech","RBF","mobile","apps"]},
+  {ch:"eu",name:"Alex Depledge",company:"Hassle to Resi",flag:"🇬🇧",loc:"Londra",cat:"B2B / SaaS",metric:"Serial founder female — 2 aziende",
+   hook:"Costruì e vendette Hassle (cleaning marketplace), poi fondò Resi (architettura su piattaforma). Due aziende, due verticals.",
+   story:"Due startup, due verticali, una fondatrice seriale",tags:["UK","female","marketplace","serial","home"]},
+  {ch:"eu",name:"Pip Jamieson",company:"The Dots",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"LinkedIn for the creative economy",
+   hook:"Costruisce The Dots — il network professionale per i creativi — perché un portfolio conta più di un CV nella creative economy.",
+   story:"LinkedIn non capisce i creativi — lei sì",tags:["UK","female","creative-economy","network","marketplace"]},
+  {ch:"eu",name:"Harpreet Rai",company:"Oura Ring",flag:"🇬🇧",loc:"Londra",cat:"Consumer Brand",metric:"Usato da NFL NBA e leader mondiali",
+   hook:"Ex CEO di Oura Ring — il wearable di salute usato da NFL, NBA e presidenti. Il device degli atleti e dei potenti.",
+   story:"Il device che monitora i piu potenti del mondo",tags:["UK","wearable","health","consumer","CEO"]},
+  {ch:"eu",name:"Juliet Davenport",company:"Good Energy",flag:"🇬🇧",loc:"Bristol",cat:"Climate",metric:"IPO — 25 anni prima del trend",
+   hook:"Fondò Good Energy — prima utility 100% rinnovabile del UK — nel 1999. 25 anni in anticipo sul trend climatico.",
+   story:"Essere giusti sul clima con 25 anni di anticipo",tags:["UK","climate","energy","pioneer","IPO"]},
+  {ch:"eu",name:"Peter Bauer",company:"Mimecast",flag:"🇬🇧",loc:"Londra",cat:"B2B / SaaS",metric:"IPO Nasdaq, email cybersecurity",
+   hook:"Costruì Mimecast — la difesa email per le aziende — e fece IPO al Nasdaq. L'email è ancora il vettore di attacco principale.",
+   story:"Perche l'email e ancora l'arma preferita degli hacker",tags:["UK","cybersecurity","email","B2B","IPO"]},
+  {ch:"eu",name:"Stephen Kelly",company:"Sage",flag:"🇬🇧",loc:"Londra",cat:"Exits & Legacy",metric:"Ex CEO Sage — enterprise software",
+   hook:"Ex CEO di Sage — il gigante del software enterprise UK — ora advisor e board member di decine di aziende tech europee.",
+   story:"Cosa impara chi guida software enterprise da 40 anni",tags:["UK","enterprise","software","CEO","transformation"]},
+  {ch:"eu",name:"Elena Mazhuha",company:"Flyer One Ventures",flag:"🇺🇦",loc:"Londra",cat:"Media / Community",metric:"VC durante la guerra in Ucraina",
+   hook:"Investe in startup ucraine durante la guerra. La storia più straordinaria di resilienza nell'ecosistema europeo.",
+   story:"Fare VC mentre il tuo paese e in guerra",tags:["Ukraine","VC","war","resilience","Eastern-Europe"]},
+  {ch:"eu",name:"Stas Matviyenko",company:"MacPaw",flag:"🇺🇦",loc:"Kyiv",cat:"Consumer Brand",metric:"30M utenti — costruito da Kyiv",
+   hook:"Fondò MacPaw — software Mac con 30M utenti — continuando a operare durante l'invasione russa.",
+   story:"Costruire tech da Kyiv sotto i missili",tags:["Ukraine","software","Mac","consumer","war"]},
+  {ch:"eu",name:"Guillaume Moubeche",company:"lemlist",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"$20M ARR bootstrap completo",
+   hook:"Costruì lemlist — piattaforma di cold email — completamente bootstrappato e profittevole. La community intorno al prodotto e diventata il moat.",
+   story:"Bootstrap a $20M: la community come vantaggio competitivo",tags:["France","bootstrap","B2B","email","community"]},
+  {ch:"eu",name:"Oussama Ammar",company:"The Family",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"Il provocatore del VC europeo",
+   hook:"Co-fondò The Family — l'acceleratore che ha detto la verita scomoda sull'ecosistema europeo. Polarizzante, necessario.",
+   story:"Il provocatore che ha detto cosa non va nel VC europeo",tags:["France","VC","accelerator","contrarian","ecosystem"]},
+  {ch:"eu",name:"Alice Zagury",company:"The Family",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"Co-founder — centinaia di startup",
+   hook:"Co-fondatrice di The Family — ha convinto centinaia di startup europee a pensare in grande.",
+   story:"Convincere le startup europee ad ambire di piu",tags:["France","female","accelerator","ecosystem","ambition"]},
+  {ch:"eu",name:"Pierre Kosciusko-Morizet",company:"PriceMinister",flag:"🇫🇷",loc:"Parigi",cat:"Exits & Legacy",metric:"Exit Rakuten — ecommerce pioneer",
+   hook:"Fondò PriceMinister — il marketplace C2C francese — e lo vendette a Rakuten. Uno degli exit pionieri del web europeo.",
+   story:"Il marketplace francese che Rakuten ha comprato",tags:["France","marketplace","ecommerce","exit","pioneer"]},
+  {ch:"eu",name:"Romain Lapeyre",company:"Gorgias",flag:"🇫🇷",loc:"San Francisco",cat:"B2B / SaaS",metric:"$73M+, helpdesk per ecommerce",
+   hook:"Costruì Gorgias — il helpdesk per i brand ecommerce — diventando il CRM di customer service preferito di Shopify.",
+   story:"Il customer service tool preferito di Shopify",tags:["France","B2B","ecommerce","Shopify","helpdesk"]},
+  {ch:"eu",name:"Pierre-Edouard Sterin",company:"Smartbox",flag:"🇫🇷",loc:"Parigi",cat:"Consumer Brand",metric:"10M gift box/anno — leader EU",
+   hook:"Costruì Smartbox — le gift box per esperienze — e la trasformò nel leader europeo dei regali esperienziali con 10M box l'anno.",
+   story:"10 milioni di esperienze vendute come regalo",tags:["France","consumer","gift","experiences","B2B"]},
+  {ch:"eu",name:"Kevin Polizzi",company:"Ringover",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"VoIP B2B in mercato dominato da US",
+   hook:"Costruì Ringover — la piattaforma VoIP per team di vendita — in un mercato dominato da incumbent americani.",
+   story:"La VoIP europea che batte i giganti americani",tags:["France","B2B","VoIP","SaaS","sales"]},
+  {ch:"eu",name:"Simon Dawlat",company:"Batch",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"Push notification infra per app",
+   hook:"Costruisce Batch — la piattaforma di push notification per app mobile — dietro decine di milioni di notifiche quotidiane.",
+   story:"L'infrastruttura invisibile dietro ogni notifica push",tags:["France","B2B","mobile","notifications","infrastructure"]},
+  {ch:"eu",name:"Vianney d'Erfurth",company:"Swile",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"Co-founder Lunchr diventa Swile",
+   hook:"Co-fondò Lunchr poi Swile — la card per i benefit aziendali francesi. Digitalizzare il buono pasto.",
+   story:"Digitalizzare il buono pasto — miliardi di mercato",tags:["France","fintech","HR","benefits","card"]},
+  {ch:"eu",name:"Fabrice Grinda",company:"OLX e FJ Labs",flag:"🇫🇷",loc:"New York",cat:"Media / Community",metric:"Piu attivo marketplace investor",
+   hook:"Costruì OLX (classifieds in 30 paesi), poi divenne il VC piu attivo al mondo nei marketplace.",
+   story:"Il fondatore di marketplace piu attivo come VC di marketplace",tags:["France","VC","marketplace","OLX","global"]},
+  {ch:"eu",name:"Thibaud Elziere",company:"eFounders Hexa",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"20 SaaS companies nate dallo studio",
+   hook:"Fondò eFounders — lo startup studio che ha creato Aircall, Spendesk, Mailjet e 20+ altre SaaS.",
+   story:"Lo studio che ha inventato 20 SaaS companies europee",tags:["France","startup-studio","SaaS","Aircall","Spendesk"]},
+  {ch:"eu",name:"Maelle Gavet",company:"Techstars",flag:"🇫🇷",loc:"New York",cat:"Media / Community",metric:"CEO Techstars — 3000 aziende",
+   hook:"Ex dirigente Compass che ora dirige Techstars — il piu grande acceleratore di startup del mondo con 3000 aziende.",
+   story:"Cosa vuol dire dirigere il piu grande acceleratore del mondo",tags:["France","female","CEO","Techstars","global"]},
+  {ch:"eu",name:"Aglaé Vallet",company:"LVMH Luxury Ventures",flag:"🇫🇷",loc:"Parigi",cat:"Media / Community",metric:"CVC del piu grande gruppo luxury",
+   hook:"Dirige il fondo di investimento e innovazione di LVMH — la porta di accesso del piu grande gruppo luxury al mondo per le startup.",
+   story:"Cosa cerca LVMH nelle startup",tags:["France","LVMH","luxury","CVC","consumer"]},
+  {ch:"eu",name:"Jan Kus",company:"Contentful",flag:"🇩🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"$175M+, headless CMS leader",
+   hook:"Costruì Contentful — il leading headless CMS — rompendo il paradigma del CMS monolitico per le grandi aziende globali.",
+   story:"La fine del CMS tradizionale inizia a Berlino",tags:["Germany","B2B","CMS","headless","developer-tools"]},
+  {ch:"eu",name:"Christoph Janz",company:"Point Nine Capital",flag:"🇩🇪",loc:"Berlino",cat:"Media / Community",metric:"SaaS VC philosopher — blog cult",
+   hook:"Co-fondatore di Point Nine — noto per il blog fondamentale sul SaaS B2B. Il pensiero piu influente sul SaaS europeo.",
+   story:"Il blog che ha definito come costruire SaaS in Europa",tags:["Germany","VC","SaaS","Berlin","philosophy"]},
+  {ch:"eu",name:"Petra Hauser",company:"Celonis",flag:"🇩🇪",loc:"Monaco",cat:"B2B / SaaS",metric:"$11B — process mining leader",
+   hook:"Co-fondò Celonis — il leader mondiale nel process mining — aiutando le grandi aziende a capire come funzionano davvero.",
+   story:"Il software che rivela come funziona davvero la tua azienda",tags:["Germany","B2B","process-mining","unicorn","enterprise"]},
+  {ch:"eu",name:"Bastian Nominacher",company:"Celonis",flag:"🇩🇪",loc:"Monaco",cat:"B2B / SaaS",metric:"Co-founder Celonis — $400M raccolti",
+   hook:"Co-fondò Celonis — uno dei rari unicorni enterprise costruiti in Germania. Process mining per trasformare le grandi aziende.",
+   story:"Process mining: vedere l'invisibile nell'azienda",tags:["Germany","B2B","Celonis","enterprise","unicorn"]},
+  {ch:"eu",name:"Markus Fuhrmann",company:"Gorillas",flag:"🇩🇪",loc:"Berlino",cat:"Consumer Brand",metric:"1 miliardo in 9 mesi — poi il crollo",
+   hook:"Co-fondò Gorillas (quick commerce): da zero a €1B in 9 mesi, poi il collasso del settore. La storia piu rapida di ascesa e caduta.",
+   story:"Da zero a 1 miliardo in 9 mesi — poi il crollo",tags:["Germany","quick-commerce","Gorillas","scale","failure"]},
+  {ch:"eu",name:"Andreas Klinger",company:"Remote",flag:"🇦🇹",loc:"Berlino/Remote",cat:"Media / Community",metric:"CTO Remote — voce del remote work",
+   hook:"CTO di Remote e voce del movimento del lavoro distribuito in Europa. Costruire team ovunque nel mondo.",
+   story:"Il CTO del remote work — costruire team ovunque",tags:["Austria","remote-work","HR","tech","voice"]},
+  {ch:"eu",name:"Kilian Wagner",company:"Yokoy",flag:"🇨🇭",loc:"Zurigo",cat:"B2B / SaaS",metric:"AI spend management — $80M+",
+   hook:"Costruisce Yokoy — AI per la gestione delle spese aziendali — da Zurigo. Automatizzare note spese e invoice.",
+   story:"Le note spese aziendali automatizzate con AI",tags:["Switzerland","B2B","AI","spend-management","fintech"]},
+  {ch:"eu",name:"Sebastian Brunner",company:"Flixbus",flag:"🇩🇪",loc:"Monaco",cat:"B2B / SaaS",metric:"Co-founder FlixBus — mobilita EU",
+   hook:"Co-fondò FlixBus — la rete di bus low-cost europei asset-light — da Monaco. Il trasporto intercity reinventato.",
+   story:"Il co-fondatore che ha reinventato i bus europei",tags:["Germany","FlixBus","mobility","co-founder","Europe"]},
+  {ch:"eu",name:"Robert Lacher",company:"Speedinvest",flag:"🇩🇪",loc:"Vienna",cat:"Media / Community",metric:"Early VC — focus CEE e DACH",
+   hook:"Co-fondò Speedinvest — tra i VC early-stage piu attivi in Europa — con focus su CEE e DACH.",
+   story:"Il VC early-stage che copre l'Europa che altri ignorano",tags:["VC","early-stage","CEE","DACH","Austria"]},
+  {ch:"eu",name:"Johannes Schildt",company:"Kry Livi",flag:"🇸🇪",loc:"Stoccolma",cat:"B2B / SaaS",metric:"€300M+, telemedicina EU leader",
+   hook:"Costruì Kry — visita un medico via app — espandendo in UK, Francia, Germania. La telemedicina finalmente funziona in Europa.",
+   story:"Visitare il medico via app — finalmente in Europa",tags:["Sweden","healthtech","telemedicine","EU","consumer"]},
+  {ch:"eu",name:"Niklas Adalberth",company:"Norrsken Foundation",flag:"🇸🇪",loc:"Stoccolma",cat:"Climate",metric:"Co-fondatore Klarna — ora impact",
+   hook:"Co-fondò Klarna poi lasciò per fondare Norrsken — il piu grande impact fund europeo. Purpose come scelta di vita radicale.",
+   story:"Lasciare Klarna per investire nell'umanita",tags:["Sweden","Klarna","impact","foundation","purpose"]},
+  {ch:"eu",name:"Lisa Enckell",company:"serial investor",flag:"🇸🇪",loc:"Stoccolma",cat:"Media / Community",metric:"Investor female — tech nordico",
+   hook:"Una delle principali investor nel tech nordico con focus su founder underrepresented e consumer.",
+   story:"Investire nei founder che i VC tradizionali ignorano",tags:["Sweden","female","VC","underrepresented","Nordic"]},
+  {ch:"eu",name:"Mattias Ljungman",company:"Moonfire",flag:"🇸🇪",loc:"Londra",cat:"Media / Community",metric:"Co-fondatore Atomico e Moonfire",
+   hook:"Co-fondò Atomico (il VC di Daniel Ek) e poi Moonfire. Due decenni di investing nel tech europeo.",
+   story:"20 anni di VC europeo — dalla prima fila",tags:["Sweden","VC","Atomico","Moonfire","Europe"]},
+  {ch:"eu",name:"Tomas Brabe",company:"Soundtrack Your Brand",flag:"🇸🇪",loc:"Stoccolma",cat:"B2B / SaaS",metric:"Spotify per negozi e locali",
+   hook:"Costruì Soundtrack Your Brand — la musica in negozio come SaaS B2B. Un mercato enorme e invisibile.",
+   story:"La musica di sottofondo e un'industria multimiliardaria",tags:["Sweden","B2B","music","Spotify","licensing"]},
+  {ch:"eu",name:"Hampus Jakobsson",company:"Pale Blue Dot",flag:"🇸🇪",loc:"Malmö",cat:"Climate",metric:"Primo climate VC dedicato EU",
+   hook:"Co-fondò Pale Blue Dot — uno dei primi fondi VC dedicati esclusivamente al climate tech in Europa.",
+   story:"Il primo VC europeo dedicato interamente al clima",tags:["Sweden","VC","climate","early-stage","pioneer"]},
+  {ch:"eu",name:"Andreas Ehn",company:"Spotify ex CTO",flag:"🇸🇪",loc:"Stoccolma",cat:"Deep Tech",metric:"Primo CTO Spotify — infrastruttura",
+   hook:"Costruì l'infrastruttura tecnica di Spotify da zero — il sistema che ha retto decine di milioni di streaming simultanei dal 2006.",
+   story:"Costruire la tech di Spotify nel 2006 da zero",tags:["Sweden","Spotify","CTO","infrastructure","music"]},
+  {ch:"eu",name:"Carl Waldekranz",company:"Tictail",flag:"🇸🇪",loc:"Stoccolma",cat:"Exits & Legacy",metric:"E-commerce indie brand — Shopify acquisition",
+   hook:"Costruì Tictail — bella piattaforma ecommerce per brand indie — e Shopify la acquistò per chiuderla. La storia dell'acquisizione che uccide.",
+   story:"Quando Shopify compra per chiudere il concorrente",tags:["Sweden","ecommerce","Shopify","indie","creator"]},
+  {ch:"eu",name:"Vytautas Zabulis",company:"Vinted",flag:"🇱🇹",loc:"Vilnius",cat:"Consumer Brand",metric:"€450M+, unicorno fashion re-commerce",
+   hook:"Co-fondò Vinted — il marketplace fashion second-hand — dalla Lituania. Ora il C2C di moda piu grande d'Europa.",
+   story:"La Lituania ha costruito il marketplace moda piu grande d'Europa",tags:["Lithuania","marketplace","fashion","second-hand","unicorn"]},
+  {ch:"eu",name:"Mantas Mikuckas",company:"Vinted",flag:"🇱🇹",loc:"Vilnius",cat:"Consumer Brand",metric:"Co-founder Vinted — business side",
+   hook:"Co-fondò Vinted trasformando la Lituania in punto di riferimento tech europeo.",
+   story:"Da Vilnius a leader europeo del fashion re-commerce",tags:["Lithuania","marketplace","fashion","co-founder","Europe"]},
+  {ch:"eu",name:"Marko Kobal",company:"Outfit7 Talking Tom",flag:"🇸🇮",loc:"Lubiana",cat:"Exits & Legacy",metric:"Exit $1B — dalla Slovenia",
+   hook:"Co-fondò Outfit7 dalla Slovenia — creator di Talking Tom — e la vendette per $1 miliardo. La Slovenia sulla mappa del gaming.",
+   story:"La Slovenia che ha costruito un app da 1 miliardo",tags:["Slovenia","gaming","Talking-Tom","exit","mobile"]},
+  {ch:"eu",name:"Jakub Nesetril",company:"Apiary Oracle",flag:"🇨🇿",loc:"Praga",cat:"Exits & Legacy",metric:"API design acquisito da Oracle",
+   hook:"Fondò Apiary — l'API design platform — da Praga e la vendette a Oracle. La storia tech ceca che nessuno conosce.",
+   story:"L'API tool ceco che Oracle ha comprato",tags:["Czech","API","developer-tools","Oracle","exit"]},
+  {ch:"eu",name:"Tamas Vasarhelyi",company:"Prezi",flag:"🇭🇺",loc:"Budapest",cat:"B2B / SaaS",metric:"Alternative PowerPoint da Budapest",
+   hook:"Co-fondò Prezi — la presentazione non-lineare — da Budapest. Un unicorno ungherese nel mezzo dell'Europa centrale.",
+   story:"L'ungherese che ha sfidato PowerPoint",tags:["Hungary","presentations","B2B","SaaS","unicorn"]},
+  {ch:"eu",name:"Siim Sikkut",company:"ex CIO Estonia",flag:"🇪🇪",loc:"Tallinn",cat:"Media / Community",metric:"Il CIO che ha costruito l'e-Estonia",
+   hook:"Ex Chief Information Officer dell'Estonia — la persona che ha implementato i servizi digitali governativi piu avanzati del mondo.",
+   story:"Come l'Estonia e diventata il governo piu digitale del mondo",tags:["Estonia","government","digital","policy","CIO"]},
+  {ch:"eu",name:"Rain Rannu",company:"Taxify Bolt advisor",flag:"🇪🇪",loc:"Tallinn",cat:"Media / Community",metric:"Serial estone — prima generazione",
+   hook:"Serial entrepreneur della prima generazione che ha reso l'Estonia il paese piu tech-avanzato pro capite al mondo.",
+   story:"Come l'Estonia e diventata la Silicon Valley europea",tags:["Estonia","serial","ecosystem","pioneer","digital-country"]},
+  {ch:"eu",name:"Bernat Farrero",company:"Factorial HR",flag:"🇪🇸",loc:"Barcellona",cat:"B2B / SaaS",metric:"€200M+, HR per PMI latine",
+   hook:"Co-fondò Factorial — HR software per PMI in Spagna e America Latina. La versione iberica di Personio.",
+   story:"L'HR software per i mercati che Personio non raggiunge",tags:["Spain","HR","B2B","SaaS","Latin-America"]},
+  {ch:"eu",name:"Jordi Romero",company:"Factorial HR",flag:"🇪🇸",loc:"Barcellona",cat:"B2B / SaaS",metric:"Co-founder Factorial unicorno",
+   hook:"Co-fondò Factorial HR da Barcellona — tra i principali unicorni spagnoli nel B2B SaaS.",
+   story:"L'HR software unicorno di Barcellona",tags:["Spain","HR","B2B","unicorn","Barcelona"]},
+  {ch:"eu",name:"Inigo Juantegui",company:"Wallapop",flag:"🇪🇸",loc:"Barcellona",cat:"Consumer Brand",metric:"€157M+, C2C marketplace leader ES",
+   hook:"Co-fondò Wallapop — il marketplace C2C spagnolo — diventando il punto di riferimento dell'economia circolare in Spagna.",
+   story:"Il marketplace dell'usato che ha cambiato come compra la Spagna",tags:["Spain","marketplace","C2C","circular","consumer"]},
+  {ch:"eu",name:"Jaime Colsa",company:"Paack",flag:"🇪🇸",loc:"Barcellona",cat:"Climate",metric:"€200M+, delivery sostenibile EU",
+   hook:"Co-fondò Paack — delivery sostenibile per e-commerce — da Barcellona. La logistica green per battere i grandi corrieri.",
+   story:"La delivery sostenibile per l'ecommerce europeo",tags:["Spain","logistics","sustainability","ecommerce","delivery"]},
+  {ch:"eu",name:"Nacho Travesi",company:"K Fund",flag:"🇪🇸",loc:"Madrid",cat:"Media / Community",metric:"VC — ecosystem builder spagnolo",
+   hook:"Fondò K Fund — il principale VC early stage spagnolo — e da allora costruisce l'ecosistema startup iberico.",
+   story:"Il VC che sta costruendo l'ecosistema startup spagnolo",tags:["Spain","VC","early-stage","ecosystem","Madrid"]},
+  {ch:"eu",name:"Filipe Melo",company:"Feedzai",flag:"🇵🇹",loc:"Lisbona",cat:"AI",metric:"€200M+, AI anti-frode per banche",
+   hook:"Costruì Feedzai — l'AI di rilevamento frodi per banche — da Lisbona. Oggi usata dalle piu grandi banche mondiali.",
+   story:"L'AI anti-frode portoghese nelle banche di tutto il mondo",tags:["Portugal","AI","fraud","fintech","banks"]},
+  {ch:"eu",name:"Miguel Santo Amaro",company:"Uniplaces",flag:"🇵🇹",loc:"Lisbona",cat:"B2B / SaaS",metric:"€50M+, housing studenti EU",
+   hook:"Costruì Uniplaces — il marketplace per alloggi studenteschi in Europa — affrontando uno dei problemi piu vissuti dai giovani.",
+   story:"Il marketplace degli appartamenti per studenti in Europa",tags:["Portugal","marketplace","students","housing","Europe"]},
+  {ch:"eu",name:"Ricardo Marvao",company:"Beta-i",flag:"🇵🇹",loc:"Lisbona",cat:"Media / Community",metric:"Ha trasformato Lisbona in hub tech",
+   hook:"Co-costruì l'ecosistema startup di Lisbona — portando Web Summit e attirando fondatori globali. Come si trasforma una citta.",
+   story:"Come si trasforma una capitale in hub tech europeo",tags:["Portugal","Lisbon","ecosystem","Web-Summit","community"]},
+  {ch:"eu",name:"Pedro Janela",company:"Unbabel",flag:"🇵🇹",loc:"Lisbona",cat:"AI",metric:"Co-founder tecnico Unbabel",
+   hook:"Co-fondatore tecnico di Unbabel — il sistema AI-human di traduzione per il customer service globale.",
+   story:"La traduzione AI-umana che scala il customer service",tags:["Portugal","AI","translation","technical","co-founder"]},
+  {ch:"eu",name:"Daan Dammers",company:"Sendcloud",flag:"🇳🇱",loc:"Eindhoven",cat:"B2B / SaaS",metric:"€177M+, shipping aggregator ecom",
+   hook:"Costruì Sendcloud — la piattaforma di spedizione per gli e-commerce europei — da Eindhoven. Il backend logistico.",
+   story:"Il backend logistico di ogni negozio online europeo",tags:["Netherlands","B2B","shipping","ecommerce","logistics"]},
+  {ch:"eu",name:"Wouter Druyts",company:"Showpad",flag:"🇧🇪",loc:"Gent",cat:"B2B / SaaS",metric:"€200M+, sales enablement leader",
+   hook:"Co-fondò Showpad — la piattaforma di enablement per i sales team — da Gent, portandola globalmente.",
+   story:"Rendere i team di vendita piu efficaci — da Gent al mondo",tags:["Belgium","B2B","sales","enablement","SaaS"]},
+  {ch:"eu",name:"Nicolas Vandenberghe",company:"Chili Piper",flag:"🇧🇪",loc:"New York",cat:"B2B / SaaS",metric:"Revenue ops scheduling tool",
+   hook:"Co-fondò Chili Piper — lo scheduling tool per i sales team — da un belga a New York. Il calendar tool del revenue ops.",
+   story:"Il belga a New York che ha trasformato il calendario in tool di vendita",tags:["Belgium","B2B","sales","scheduling","revenue-ops"]},
+  {ch:"eu",name:"Bram de Zwart",company:"3D Hubs",flag:"🇳🇱",loc:"Amsterdam",cat:"Deep Tech",metric:"Manufacturing on-demand acquisito",
+   hook:"Fondò 3D Hubs — network di manifattura on-demand — da Amsterdam e la vendette a Protolabs. La manifattura distribuita.",
+   story:"La manifattura distribuita prima che diventasse mainstream",tags:["Netherlands","manufacturing","3D-printing","marketplace","exit"]},
+  {ch:"eu",name:"Jeppe Rindom",company:"Pleo",flag:"🇩🇰",loc:"Copenaghen",cat:"Fintech",metric:"€150M+, card aziendale per team",
+   hook:"Co-fondò Pleo — la card aziendale intelligente per team — da Copenhagen. Spese aziendali finalmente semplici.",
+   story:"La card aziendale che elimina la nota spese",tags:["Denmark","fintech","B2B","card","expenses"]},
+  {ch:"eu",name:"Niels Vejrup Carlsen",company:"Northzone",flag:"🇩🇰",loc:"Londra",cat:"Media / Community",metric:"VC che ha backato Spotify e iZettle",
+   hook:"Partner di Northzone — il VC che ha investito in Spotify, iZettle, Pleo. Tra i piu importanti investor nordici.",
+   story:"Il VC che ha scoperto Spotify — e cos'altro vede adesso",tags:["Denmark","VC","Northzone","Spotify","Nordic"]},
+  {ch:"eu",name:"Mikael Hed",company:"Rovio CEO",flag:"🇫🇮",loc:"Helsinki",cat:"Exits & Legacy",metric:"CEO durante l'esplosione di Angry Birds",
+   hook:"Era CEO di Rovio quando Angry Birds esplose globalmente. Ha navigato il piu grande fenomeno gaming mobile della storia.",
+   story:"Guidare Rovio durante la piu grande esplosione gaming mobile",tags:["Finland","gaming","Rovio","Angry-Birds","CEO"]},
+  {ch:"eu",name:"Marta Krupinska",company:"Google for Startups UK",flag:"🇵🇱",loc:"Londra",cat:"Media / Community",metric:"Polish founder — Google startup EU",
+   hook:"Fondatrice polacca che ha guidato Google for Startups UK — il punto di accesso di Google all'ecosistema startup britannico.",
+   story:"Cosa fa davvero Google per le startup europee",tags:["Poland","UK","female","Google","ecosystem"]},
+  {ch:"eu",name:"Anders Holch Povlsen",company:"Bestseller ASOS",flag:"🇩🇰",loc:"Brande",cat:"Consumer Brand",metric:"Maggior azionista privato ASOS",
+   hook:"Il maggiore retailer di moda danese e maggiore azionista privato di ASOS. La moda nordica che ha conquistato l'ecommerce.",
+   story:"L'uomo dietro la moda nordica e ASOS",tags:["Denmark","fashion","ecommerce","retail","Nordic"]},
+  {ch:"eu",name:"Tobias Lutke",company:"Shopify",flag:"🇩🇪",loc:"Ottawa",cat:"Exits & Legacy",metric:"$100B+ — tedesco ha costruito Shopify",
+   hook:"Tedesco emigrato in Canada che costruì Shopify — la piattaforma che ha permesso a milioni di negozi di vendere online.",
+   story:"Il tedesco che ha dato un negozio online a chiunque",tags:["Germany","Canada","Shopify","ecommerce","enablement"]},
+  {ch:"eu",name:"Carlos Espinal",company:"Seedcamp",flag:"🇨🇴",loc:"Londra",cat:"Media / Community",metric:"VC colombiano nel cuore EU",
+   hook:"Partner di Seedcamp con radici colombiane — uno dei VC piu accessibili e onesti dell'ecosistema europeo.",
+   story:"Il VC piu onesto sull'ecosistema europeo",tags:["UK","VC","Seedcamp","Colombia","early-stage"]},
+  {ch:"eu",name:"Jan Hammer",company:"Index Ventures",flag:"🇨🇿",loc:"Londra",cat:"Media / Community",metric:"Partner Index — Klarna Deliveroo",
+   hook:"Partner di Index Ventures — tra i VC piu importanti d'Europa — con radici ceche. Ha investito in Klarna, Deliveroo, Farfetch.",
+   story:"Il VC che ha visto Klarna da dentro",tags:["Czech","VC","Index-Ventures","Europe","consumer"]},
+  {ch:"eu",name:"Amy Lewin",company:"Sifted",flag:"🇬🇧",loc:"Londra",cat:"Media / Community",metric:"Editor principale media startup EU",
+   hook:"Dirige Sifted — il principale media sulle startup europee FT-backed. La persona che forma la narrativa del tech europeo.",
+   story:"Chi racconta le storie del tech europeo e cosa sceglie di ignorare",tags:["UK","media","startup-journalism","FT","Europe"]},
+  {ch:"eu",name:"Boeung Taing",company:"Voi Scooters",flag:"🇸🇪",loc:"Stoccolma",cat:"Climate",metric:"€90M+, e-scooter EU leader",
+   hook:"Co-fondò Voi — la piattaforma di e-scooter europei — da Stoccolma. La micromobilita sostenibile nelle citta europee.",
+   story:"Gli e-scooter europei contro Bird e Lime americani",tags:["Sweden","micromobility","climate","scooters","cities"]},
+  {ch:"eu",name:"Jenny Dreier",company:"various climate tech",flag:"🇩🇪",loc:"Berlino",cat:"Climate",metric:"Female voice — climate tech EU",
+   hook:"Una delle voci emergenti del climate tech europeo — costruisce ponti tra il mondo corporate e le startup climatiche.",
+   story:"I ponti tra grandi aziende e startup del clima",tags:["Germany","female","climate","corporate","bridge"]},
+  {ch:"eu",name:"Simone Giertz",company:"Yetch — inventor creator",flag:"🇸🇪",loc:"Stoccolma",cat:"Consumer Brand",metric:"La Queen of Shitty Robots — business",
+   hook:"Ingegnere e creator svedese che costruisce robot inutili con milioni di fan, poi ha lanciato prodotti fisici. Creator economy presa sul serio.",
+   story:"La robotica inutile come business di successo",tags:["Sweden","creator-economy","hardware","robots","brand"]},
+  {ch:"eu",name:"Julien Callede",company:"Made.com",flag:"🇫🇷",loc:"Londra",cat:"Exits & Legacy",metric:"Post-mortem onesto — retail EU",
+   hook:"Co-fondò Made.com — arredamento design online — poi navigò il suo difficile declino. Uno dei post-mortem retail piu onesti d'Europa.",
+   story:"Perche Made.com e fallita — la storia vera",tags:["France","UK","furniture","ecommerce","failure"]},
+  {ch:"eu",name:"Lena Sobel",company:"Northvolt",flag:"🇸🇪",loc:"Stoccolma",cat:"Climate",metric:"CFO Northvolt — gigafactory EU",
+   hook:"CFO di Northvolt — la gigafactory di batterie europee — navigando uno dei percorsi finanziari piu complessi del climate tech.",
+   story:"Il CFO che finanzia la gigafactory europea delle batterie",tags:["Sweden","climate","batteries","EV","female"]},
+  {ch:"eu",name:"Roman Kirsch",company:"Lesara serial",flag:"🇩🇪",loc:"Berlino",cat:"Exits & Legacy",metric:"Failure pubblico e onesto in EU",
+   hook:"Costruì Lesara, fallì spettacolarmente, scrisse pubblicamente del fallimento. Una rarità di onestà nel tech europeo.",
+   story:"Il failure piu documentato e onesto del tech europeo",tags:["Germany","failure","ecommerce","transparency","honesty"]},
+  {ch:"eu",name:"Asgeir Arsaelsson",company:"Controlant",flag:"🇮🇸",loc:"Reykjavik",cat:"Deep Tech",metric:"Cold chain vaccini — dall'Islanda",
+   hook:"Costruì Controlant dall'Islanda — IoT per le catene del freddo farmaceutiche. Eroe silenzioso della logistica dei vaccini COVID.",
+   story:"L'islandese che ha tenuto i vaccini al freddo nel mondo",tags:["Iceland","IoT","pharma","cold-chain","vaccines"]},
+
+  // ── BATCH 3 EU ───────────────────────────────────────────────────────────
+  {ch:"eu",name:"Wander Bruijning",company:"Miro",flag:"🇳🇱",loc:"San Francisco",cat:"B2B / SaaS",metric:"$400M+, $17.5B — visual collab leader",
+   hook:"Co-fondò Miro — la lavagna collaborativa online — da Perm, Russia, poi San Francisco. La piattaforma che ha ridefinito il lavoro creativo distribuito.",
+   story:"La lavagna digitale usata da ogni team remoto del mondo",tags:["Netherlands","Russia","B2B","collaboration","remote-work"]},
+  {ch:"eu",name:"Andrey Khusid",company:"Miro",flag:"🇷🇺",loc:"San Francisco",cat:"B2B / SaaS",metric:"CEO Miro — $17.5B valuation",
+   hook:"CEO e co-fondatore di Miro — la piattaforma di visual collaboration usata da 60M di persone. Da Perm a San Francisco.",
+   story:"Come una startup russa ha conquistato il lavoro remoto globale",tags:["Russia","B2B","collaboration","remote","unicorn"]},
+  {ch:"eu",name:"Taavet Hinrikus",company:"Wise",flag:"🇪🇪",loc:"Londra",cat:"Fintech",metric:"$11B IPO — Skype #1 employee",
+   hook:"Employee #1 di Skype che costruì Wise come vendetta sulle commissioni bancarie. IPO a Londra.",
+   story:"Da employee #1 di Skype a miliardario dei pagamenti",tags:["Estonia","Skype","Wise","fintech","IPO"]},
+  {ch:"eu",name:"Priit Kallas",company:"Dreamgrow",flag:"🇪🇪",loc:"Tallinn",cat:"Media / Community",metric:"Voice del digital marketing estone",
+   hook:"Una delle principali voci del marketing digitale nell'ecosistema baltico — connette la scena estone con quella europea.",
+   story:"Il marketing digitale visto dall'Estonia",tags:["Estonia","marketing","media","Baltic","community"]},
+  {ch:"eu",name:"Raul Martínez",company:"Lingokids",flag:"🇪🇸",loc:"Madrid",cat:"B2B / SaaS",metric:"€30M+, EdTech bambini 2-8 anni",
+   hook:"Costruì Lingokids — l'app per imparare l'inglese per bambini tra 2 e 8 anni — da Madrid. 20M famiglie in 190 paesi.",
+   story:"20 milioni di bambini imparano l'inglese grazie a una startup spagnola",tags:["Spain","EdTech","children","English","consumer"]},
+  {ch:"eu",name:"Jorge Ufarte",company:"Carto",flag:"🇪🇸",loc:"Madrid",cat:"B2B / SaaS",metric:"€80M+, geospatial analytics",
+   hook:"Costruì Carto — la piattaforma di spatial analytics per le aziende — da Madrid. I dati geografici come vantaggio competitivo.",
+   story:"I dati geografici come arma competitiva per le aziende",tags:["Spain","B2B","geospatial","analytics","data"]},
+  {ch:"eu",name:"Iñaki Amate",company:"Acierto",flag:"🇪🇸",loc:"Madrid",cat:"Fintech",metric:"Insurance comparison leader ES",
+   hook:"Costruì Acierto — il comparatore di assicurazioni online — in Spagna. Il classico mercato offline portato online con successo.",
+   story:"L'assicurazione online spiegata semplice",tags:["Spain","fintech","insurance","comparison","consumer"]},
+  {ch:"eu",name:"Siemén Stochman",company:"Deliverect",flag:"🇧🇪",loc:"Gent",cat:"B2B / SaaS",metric:"$240M+, $1.4B — restaurant tech",
+   hook:"Co-fondò Deliverect — middleware tra ristoranti e piattaforme delivery — da Gent. Ogni ordine su Glovo e Deliveroo passa da lui.",
+   story:"Il middleware invisibile dietro ogni ordine di delivery",tags:["Belgium","B2B","restaurants","delivery","middleware"]},
+  {ch:"eu",name:"Lorenz Bogaert",company:"Teamleader",flag:"🇧🇪",loc:"Gent",cat:"B2B / SaaS",metric:"€100M+ — CRM per PMI europee",
+   hook:"Co-fondò Teamleader — CRM e project management per PMI — da Gent. Poi fuse con altri prodotti per creare un'unica suite.",
+   story:"Il CRM europeo per le PMI che non vogliono Salesforce",tags:["Belgium","B2B","CRM","SMB","Gent"]},
+  {ch:"eu",name:"Alexander Vaskevich",company:"Payhawk",flag:"🇧🇬",loc:"Sofia",cat:"Fintech",metric:"€215M+, $1B — spend management EU",
+   hook:"Co-fondò Payhawk — la piattaforma di spend management per le aziende europee — da Sofia. La Bulgaria come hub fintech.",
+   story:"La Bulgaria ha costruito uno dei fintech più importanti d'Europa",tags:["Bulgaria","fintech","spend-management","B2B","unicorn"]},
+  {ch:"eu",name:"Hristo Borisov",company:"Payhawk",flag:"🇧🇬",loc:"Sofia",cat:"Fintech",metric:"CEO e founder — unicorno bulgaro",
+   hook:"CEO di Payhawk — uno dei pochi unicorni dell'Europa sudorientale — costruito da Sofia con ambizione europea.",
+   story:"Costruire un unicorno fintech da Sofia, Bulgaria",tags:["Bulgaria","fintech","CEO","unicorn","Eastern-Europe"]},
+  {ch:"eu",name:"Dragos Iliescu",company:"FintechOS",flag:"🇷🇴",loc:"Bucarest",cat:"Fintech",metric:"$60M+, banking infra per EM",
+   hook:"Costruisce FintechOS — infrastruttura bancaria per i mercati emergenti — dalla Romania. Il fintech dell'Eastern Europe per il mondo.",
+   story:"L'infrastruttura bancaria per i paesi che le banche ignorano",tags:["Romania","fintech","banking","emerging-markets","infrastructure"]},
+  {ch:"eu",name:"Cristina Imre",company:"Quantum Leap",flag:"🇷🇴",loc:"Bucarest",cat:"Media / Community",metric:"Executive coach — fondatori EU",
+   hook:"Executive coach per fondatori tech in tutta Europa con radici romene. Lavora con i migliori founder del continente.",
+   story:"Il coaching che i fondatori europei non dicono di fare",tags:["Romania","female","coaching","founder","mental-health"]},
+  {ch:"eu",name:"Rūta Miškinytė",company:"Vinted co-founder",flag:"🇱🇹",loc:"Vilnius",cat:"Consumer Brand",metric:"Co-fondatrice Vinted — fashion re-commerce",
+   hook:"Co-fondò Vinted — il marketplace di moda second-hand leader in Europa — dalla Lituania. Una delle founder female più importanti del tech baltico.",
+   story:"La co-fondatrice lituana del marketplace moda più grande d'Europa",tags:["Lithuania","female","marketplace","fashion","co-founder"]},
+  {ch:"eu",name:"Juozas Kuprys",company:"Vinted",flag:"🇱🇹",loc:"Vilnius",cat:"Consumer Brand",metric:"Co-founder tecnico Vinted",
+   hook:"Co-fondatore tecnico di Vinted — la piattaforma che ha rivoluzionato il fashion second-hand in Europa.",
+   story:"L'architettura tecnica dietro il marketplace lituano da €5B",tags:["Lithuania","Vinted","technical","co-founder","marketplace"]},
+  {ch:"eu",name:"Toivo Annus",company:"Skype co-founder",flag:"🇪🇪",loc:"Tallinn",cat:"Exits & Legacy",metric:"Skype co-founder — lato tecnico",
+   hook:"Co-fondò Skype dalla parte tecnica — uno degli architetti del protocollo P2P che ha cambiato le comunicazioni globali.",
+   story:"L'architetto tecnico di Skype — la parte che non si racconta",tags:["Estonia","Skype","technical","co-founder","communications"]},
+  {ch:"eu",name:"Ahti Heinla",company:"Skype + Starship Technologies",flag:"🇪🇪",loc:"Tallinn",cat:"Deep Tech",metric:"Skype + robot delivery autonomi",
+   hook:"Co-fondò Skype, poi fondò Starship Technologies — i robot di delivery autonomi. Due rivoluzioni in una carriera.",
+   story:"Dal co-fondatore di Skype ai robot di delivery autonomi",tags:["Estonia","Skype","robotics","delivery","autonomous"]},
+  {ch:"eu",name:"Kaspar Korjus",company:"e-Residency Estonia",flag:"🇪🇪",loc:"Tallinn",cat:"Media / Community",metric:"Inventò l'e-Residency estone",
+   hook:"Ideò e lanciò l'e-Residency — il programma che permette a chiunque nel mondo di avere un'identità digitale estone. Una nazione digitale.",
+   story:"Inventare una nazione digitale aperta a tutto il mondo",tags:["Estonia","e-Residency","digital-identity","government","innovation"]},
+  {ch:"eu",name:"Frederik Pferdt",company:"Google Creative Lab",flag:"🇩🇪",loc:"Zurigo → SF",cat:"Media / Community",metric:"Chief Innovation Evangelist Google",
+   hook:"Ex Chief Innovation Evangelist di Google — la persona che ha insegnato creatività e innovazione dentro il motore di ricerca più grande del mondo.",
+   story:"Come si insegna l'innovazione dentro Google",tags:["Germany","Google","innovation","creativity","corporate"]},
+  {ch:"eu",name:"Christian Hernandez",company:"White Star Capital",flag:"🇪🇸",loc:"Londra",cat:"Media / Community",metric:"VC — Facebook alumni",
+   hook:"Partner di White Star Capital — VC transatlantico — con background in Facebook. Investe in founder europei ambiziosi.",
+   story:"Il VC che investe nell'ambizione europea",tags:["Spain","UK","VC","Facebook","transatlantic"]},
+  {ch:"eu",name:"Jens Lapinski",company:"Ada Health + various",flag:"🇩🇪",loc:"Berlino",cat:"AI",metric:"AI per la diagnosi medica",
+   hook:"Costruisce Ada Health — l'app AI per valutare i sintomi e guidare verso la diagnosi — da Berlino. AI nella salute consumer.",
+   story:"L'AI che ti aiuta a capire se stai davvero male",tags:["Germany","AI","health","diagnosis","consumer"]},
+  {ch:"eu",name:"Philipp Glöckler",company:"DCMN",flag:"🇩🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"Marketing per startup — agency tech",
+   hook:"Co-fondò DCMN — la performance marketing agency specializzata in startup in crescita — da Berlino. Chi fa marketing per chi non ha marketing.",
+   story:"Il marketing per le startup che non sanno fare marketing",tags:["Germany","marketing","B2B","agency","startups"]},
+  {ch:"eu",name:"Frank Thelen",company:"Freigeist Capital",flag:"🇩🇪",loc:"Bonn",cat:"Media / Community",metric:"Shark Tank tedesco → VC tech",
+   hook:"Diventato famoso come 'shark' nel programma tedesco Die Höhle der Löwen, ora VC tech focalizzato su deep tech e robotics.",
+   story:"Dal Shark Tank tedesco al VC di deep tech e robotics",tags:["Germany","VC","TV","deep-tech","robotics"]},
+  {ch:"eu",name:"Verena Hubertz",company:"Kitchen Stories",flag:"🇩🇪",loc:"Berlino",cat:"Consumer Brand",metric:"App di ricette — 23M utenti — politica",
+   hook:"Co-fondò Kitchen Stories — l'app di cucina con 23M utenti — poi entrò in politica come parlamentare. Business e civic engagement.",
+   story:"Dalla startup da 23M utenti al Parlamento tedesco",tags:["Germany","consumer","food","cooking","politics"]},
+  {ch:"eu",name:"Carolin Lessoued",company:"Pirate Studios",flag:"🇩🇪",loc:"Amburgo",cat:"Consumer Brand",metric:"Sala prove in abbonamento — 100+ città",
+   hook:"Co-fondò Pirate Studios — sale prove musicali in abbonamento 24h — ora in 100+ città europee. La musica dal vivo come infrastruttura.",
+   story:"Le sale prove musicali in abbonamento — 100 città europee",tags:["Germany","music","consumer","subscription","cities"]},
+  {ch:"eu",name:"Stefan Richter",company:"Friday Finance",flag:"🇩🇪",loc:"Berlino",cat:"Fintech",metric:"Neobank verticale per freelance",
+   hook:"Costruisce Friday Finance — il conto corrente e gestione finanziaria per freelance tedeschi — risolvendo il problema dei professionisti autonomi.",
+   story:"Il conto corrente che i freelance tedeschi aspettavano",tags:["Germany","fintech","freelance","neobank","B2B"]},
+  {ch:"eu",name:"Nicolas Wittenborn",company:"Adjacent",flag:"🇩🇪",loc:"Berlino",cat:"Media / Community",metric:"VC early stage — consumer e health",
+   hook:"Fondò Adjacent — VC early stage berlinese — con focus su consumer e health. La nuova generazione di VC tedeschi.",
+   story:"La nuova generazione del VC tedesco",tags:["Germany","VC","early-stage","consumer","health"]},
+  {ch:"eu",name:"Sophia Wagner",company:"Wellhub",flag:"🇩🇪",loc:"Monaco",cat:"B2B / SaaS",metric:"Benefit wellness per aziende — EU",
+   hook:"Costruisce programmi di wellness aziendale in Europa — benefit per la salute fisica e mentale dei dipendenti.",
+   story:"Il welfare aziendale per la salute fisica e mentale",tags:["Germany","female","B2B","wellness","HR"]},
+  {ch:"eu",name:"David Nothacker",company:"Sennder",flag:"🇩🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"€250M+, freight forwarder digitale",
+   hook:"Co-fondò Sennder — la piattaforma di freight forwarding digitale — da Berlino. Digitalizzare il trasporto merci in Europa.",
+   story:"Digitalizzare il trasporto merci europeo — il settore da €400B",tags:["Germany","B2B","logistics","freight","digital"]},
+  {ch:"eu",name:"Christopher Zemina",company:"Taxfix",flag:"🇩🇪",loc:"Berlino",cat:"Fintech",metric:"€200M+, dichiarazioni redditi via app",
+   hook:"Costruisce Taxfix — l'app per fare la dichiarazione dei redditi in Germania in 22 minuti. La burocrazia fiscale resa umana.",
+   story:"La dichiarazione dei redditi in 22 minuti via app",tags:["Germany","fintech","tax","consumer","app"]},
+  {ch:"eu",name:"Maximilian Tayenthal",company:"N26",flag:"🇩🇪",loc:"Berlino",cat:"Fintech",metric:"Co-CEO N26 — licenza bancaria EU",
+   hook:"Co-CEO di N26 — il neobank tedesco con licenza bancaria europea — che ha guidato l'espansione in tutta Europa.",
+   story:"Il co-CEO che ha navigato la licenza bancaria europea",tags:["Germany","fintech","neobank","co-CEO","banking-licence"]},
+  {ch:"eu",name:"Marcus Börner",company:"Outfittery",flag:"🇩🇪",loc:"Berlino",cat:"Consumer Brand",metric:"Personal styling per uomini — Europa",
+   hook:"Fondò Outfittery — il servizio di personal styling per uomini — in Europa. La moda maschile curata da algoritmi e stilisti.",
+   story:"Il personal shopper per uomini europei che odiano fare shopping",tags:["Germany","consumer","fashion","men","styling"]},
+  {ch:"eu",name:"Philipp Glöckler",company:"Thinkific Germany",flag:"🇩🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"EdTech creator — corsi online EU",
+   hook:"Costruisce strumenti per creator che vogliono vendere corsi online in Europa — l'infrastruttura del creator educator.",
+   story:"L'infrastruttura per vendere corsi online in Europa",tags:["Germany","EdTech","creator","B2B","courses"]},
+  {ch:"eu",name:"Lena Jüngst",company:"Formo",flag:"🇩🇪",loc:"Berlino",cat:"Climate",metric:"Formaggi senza mucche — fermentazione",
+   hook:"Co-fondò Formo — formaggi e latticini prodotti tramite fermentazione di precisione senza animali — da Berlino. Il futuro del cibo.",
+   story:"Il formaggio senza mucche fatto con la fermentazione",tags:["Germany","female","climate","food-tech","fermentation"]},
+  {ch:"eu",name:"Maximilian Pappas",company:"Enpal",flag:"🇩🇪",loc:"Berlino",cat:"Climate",metric:"€700M+, pannelli solari in abbonamento",
+   hook:"Co-fondò Enpal — pannelli solari in affitto per le famiglie tedesche — da Berlino. Rendere il solare accessibile a zero upfront.",
+   story:"Pannelli solari sul tetto senza pagarli subito",tags:["Germany","climate","solar","consumer","subscription"]},
+  {ch:"eu",name:"Thomas Dohmke",company:"GitHub",flag:"🇩🇪",loc:"San Francisco",cat:"AI",metric:"CEO GitHub — AI for developers",
+   hook:"CEO di GitHub — la piattaforma dove 100M developer scrivono codice — e ora guida la rivoluzione AI nel software development.",
+   story:"Il CEO di GitHub nel momento in cui l'AI riscrive il codice",tags:["Germany","GitHub","AI","developer","Microsoft"]},
+  {ch:"eu",name:"Florian Leibert",company:"Mesosphere",flag:"🇩🇪",loc:"San Francisco",cat:"Deep Tech",metric:"$125M+, container orchestration pioneer",
+   hook:"Tedesco che ha fondato Mesosphere a San Francisco — pioniere dell'orchestrazione container prima di Kubernetes.",
+   story:"Il tedesco che ha inventato l'orchestrazione container",tags:["Germany","US","deep-tech","containers","infrastructure"]},
+  {ch:"eu",name:"Christoph Richter",company:"Forto",flag:"🇩🇪",loc:"Berlino",cat:"B2B / SaaS",metric:"€240M+, digital freight forwarding",
+   hook:"Co-fondò Forto — freight forwarding digitale per la supply chain internazionale — da Berlino. Spedire container nel XXI secolo.",
+   story:"Spedire container nel mondo — finalmente digitale",tags:["Germany","logistics","freight","supply-chain","B2B"]},
+  {ch:"eu",name:"Hanno Lans",company:"Gorillas co-founder",flag:"🇩🇪",loc:"Berlino",cat:"Consumer Brand",metric:"Quick commerce — ascesa e caduta",
+   hook:"Co-fondò Gorillas — quick commerce berlinese — raggiungendo €1B in 9 mesi prima del collasso del settore. La storia più rapida.",
+   story:"9 mesi da zero a 1 miliardo — poi il crollo del quick commerce",tags:["Germany","quick-commerce","co-founder","failure","scale"]},
+  {ch:"eu",name:"Raphael Lagarde",company:"Swile Europe",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"CFO espansione EU Swile",
+   hook:"CFO di Swile durante l'espansione europea — il dietro le quinte finanziario di uno dei fintech HR più in crescita in Francia.",
+   story:"Il CFO dietro l'espansione europea di Swile",tags:["France","fintech","CFO","HR","Europe"]},
+  {ch:"eu",name:"Anne Stefanini",company:"Contentsquare",flag:"🇫🇷",loc:"Parigi",cat:"AI",metric:"CMO — AI per UX analytics",
+   hook:"CMO di Contentsquare — la piattaforma AI di analytics UX usata dai più grandi brand mondiali — da Parigi.",
+   story:"Come le aziende capiscono davvero cosa fanno gli utenti",tags:["France","AI","UX","analytics","B2B"]},
+  {ch:"eu",name:"Jonathan Anguelov",company:"Aircall",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"€220M+, cloud phone system",
+   hook:"Co-fondò Aircall — il cloud phone system per i team di vendita — da Parigi. Le chiamate aziendali finalmente software.",
+   story:"Il telefono aziendale come software — da Parigi al mondo",tags:["France","B2B","VoIP","SaaS","sales"]},
+  {ch:"eu",name:"Nicolas Bremer",company:"Spendesk",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"€110M+, spend management EU",
+   hook:"Co-fondò Spendesk — la piattaforma di spend management per le PMI europee — uscita da eFounders.",
+   story:"Lo spend management europeo uscito dalla factory di startup parigina",tags:["France","fintech","spend-management","B2B","eFounders"]},
+  {ch:"eu",name:"Benedikt Franke",company:"MSC Munich Security",flag:"🇩🇪",loc:"Monaco",cat:"Media / Community",metric:"CEO della conferenza sicurezza più importante",
+   hook:"CEO della Munich Security Conference — la conferenza annuale dove i leader mondiali discutono sicurezza globale e tech.",
+   story:"Dove tech, difesa e geopolitica si incontrano ogni anno",tags:["Germany","policy","security","geopolitics","conference"]},
+  {ch:"eu",name:"Lena Müller",company:"Planted",flag:"🇨🇭",loc:"Zurigo",cat:"Climate",metric:"Carne vegetale — fermentazione CH",
+   hook:"Co-fondò Planted — meat alternative da proteine vegetali — da Zurigo. La Svizzera nel food-tech climatico.",
+   story:"La bistecca senza animale prodotta in Svizzera",tags:["Switzerland","female","climate","food-tech","alternative-protein"]},
+  {ch:"eu",name:"Gian-Marco Rinaldi",company:"Ledgy",flag:"🇨🇭",loc:"Zurigo",cat:"B2B / SaaS",metric:"Co-founder Ledgy — equity management",
+   hook:"Co-fondò Ledgy — la piattaforma di equity management per startup europee — da Zurigo. Il cap table reso umano.",
+   story:"Il cap table delle startup europee finalmente comprensibile",tags:["Switzerland","B2B","equity","co-founder","cap-table"]},
+  {ch:"eu",name:"Bertrand Schmitt",company:"App Annie → data.ai",flag:"🇫🇷",loc:"San Francisco",cat:"B2B / SaaS",metric:"Mobile data leader — fondatore FR",
+   hook:"Fondò App Annie — la piattaforma di mobile market data — da San Francisco con background francese. Venduta per $1B.",
+   story:"I dati dell'economia mobile — creati da un francese a SF",tags:["France","mobile","data","analytics","exit"]},
+  {ch:"eu",name:"Antoine Martin",company:"Zama",flag:"🇫🇷",loc:"Parigi",cat:"Deep Tech",metric:"€73M — fully homomorphic encryption",
+   hook:"Costruisce Zama — computazione completamente crittografata su dati cifrati — da Parigi. Privacy come superpotere tecnico.",
+   story:"Fare calcoli sui dati senza decifrarli: la privacy del futuro",tags:["France","deep-tech","cryptography","privacy","AI"]},
+  {ch:"eu",name:"Romain Libeau",company:"Hivebrite",flag:"🇫🇷",loc:"Parigi",cat:"B2B / SaaS",metric:"Community platform per organizzazioni",
+   hook:"Costruisce Hivebrite — la piattaforma community per università, alumni e organizzazioni — da Parigi. Il software della comunità.",
+   story:"La piattaforma che fa vivere le community delle organizzazioni",tags:["France","B2B","community","alumni","platform"]},
+  {ch:"eu",name:"Quentin Nickmans",company:"Cowboy Bikes",flag:"🇧🇪",loc:"Bruxelles",cat:"Consumer Brand",metric:"€80M+, e-bike di design — EU",
+   hook:"Co-fondò Cowboy — e-bike di design per city commuters — da Bruxelles. Il Tesla delle biciclette elettriche europee.",
+   story:"Il Tesla delle biciclette elettriche — fatto in Belgio",tags:["Belgium","consumer","e-bike","design","climate"]},
+  {ch:"eu",name:"Adrien Roose",company:"Cowboy Bikes",flag:"🇧🇪",loc:"Bruxelles",cat:"Consumer Brand",metric:"CEO Cowboy — hardware consumer",
+   hook:"CEO di Cowboy — la e-bike di design europea — costruendo hardware consumer premium in Europa.",
+   story:"Hardware consumer premium europeo — può competere con l'Asia?",tags:["Belgium","consumer","hardware","e-bike","CEO"]},
+  {ch:"eu",name:"Nicolas Aidoud",company:"Alan",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"€475M+, health insurance redesigned",
+   hook:"Co-fondò Alan — la prima assicurazione sanitaria tech-native in Francia. Rendere la salute semplice come un'app.",
+   story:"La prima assicurazione sanitaria tech-native in Francia",tags:["France","fintech","health","insurance","consumer"]},
+  {ch:"eu",name:"Jean-Charles Samuelian",company:"Alan",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"CEO Alan — €4B valuation",
+   hook:"CEO e co-fondatore di Alan — ripensare la salute e l'assicurazione in Europa con design e tecnologia.",
+   story:"Ripensare l'assicurazione sanitaria come fosse un prodotto Apple",tags:["France","fintech","health","insurance","design"]},
+  {ch:"eu",name:"Thibault Castagne",company:"Indy",flag:"🇫🇷",loc:"Parigi",cat:"Fintech",metric:"€100M+, contabilità freelance FR",
+   hook:"Costruisce Indy — la piattaforma contabile per freelance e indipendenti francesi — automatizzando la burocrazia fiscale.",
+   story:"La burocrazia fiscale francese risolta per i freelance",tags:["France","fintech","freelance","accounting","automation"]},
+  {ch:"eu",name:"Alexis Bonillo",company:"Zenly → Snap",flag:"🇫🇷",loc:"Parigi",cat:"Exits & Legacy",metric:"Venduto a Snap — geolocalizzazione social",
+   hook:"Co-fondò Zenly — la mappa sociale dove vedi dove sono i tuoi amici — e la vendette a Snap per ~$350M.",
+   story:"La mappa sociale dei tuoi amici venduta a Snapchat",tags:["France","consumer","social","location","Snap"]},
+];
+
+let channel = 'all', cat = null;
+
+function catClass(c){
+  const m={"Unicorno":"Unicorno","Consumer Brand":"Consumer","Deep Tech":"DeepTech","B2B / SaaS":"B2B","Fintech":"Fintech","AI":"AI","Space":"Space","Climate":"Climate","Media / Community":"Media","Exits & Legacy":"Exits"};
+  return 'cat-'+(m[c]||'B2B');
+}
+
+function getVisibleCats(){
+  return [...new Set(DATA.filter(d=>channel==='all'||d.ch===channel).map(d=>d.cat))].sort();
+}
+
+function renderFilters(){
+  const cats = getVisibleCats();
+  const fr = document.getElementById('filterRow');
+  fr.innerHTML = `<span class="chip active" onclick="setCat(null,this)">Tutte</span>` +
+    cats.map(c=>`<span class="chip" onclick="setCat('${c.replace(/'/g,"\\'")}',this)">${c}</span>`).join('');
+}
+
+function setChannel(ch,el){
+  channel=ch; cat=null;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderFilters(); render();
+}
+
+function setCat(c,el){
+  cat=c;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const items=DATA.filter(d=>{
+    if(channel!=='all'&&d.ch!==channel) return false;
+    if(cat&&d.cat!==cat) return false;
+    if(q){const t=(d.name+d.company+d.hook+d.tags.join(' ')+d.loc+d.story).toLowerCase();if(!t.includes(q)) return false;}
+    return true;
+  });
+  document.getElementById('countLabel').textContent = items.length + ' founder' + (items.length!==1?'s':'') + ' trovati';
+  const g=document.getElementById('grid');
+  if(!items.length){g.innerHTML='<div class="no-results">Nessun risultato. Prova un\'altra ricerca.</div>';return;}
+  g.innerHTML=items.map(d=>`
+    <div class="card">
+      <div class="card-header">
+        <div class="card-top-row">
+          <div>
+            <div class="card-name"><span class="flag">${d.flag}</span> ${d.name}</div>
+            <div class="card-company">${d.company}</div>
+          </div>
+          <span class="cat-pill ${catClass(d.cat)}">${d.cat}</span>
+        </div>
+      </div>
+      <p class="hook">${d.hook}</p>
+      <div class="story-hook">${d.story}</div>
+      <div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="card-footer">
+        <span class="metric">${d.metric}</span>
+        <span class="location">${d.loc}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderFilters();
+render();
+</script>
+</body>
+</html>
